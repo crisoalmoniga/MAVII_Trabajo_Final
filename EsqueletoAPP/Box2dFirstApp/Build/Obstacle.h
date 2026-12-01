@@ -9,6 +9,8 @@
 class Obstacle : public Collidable {
 public:
     Obstacle(b2World* world, const b2Vec2& position, const b2Vec2& size);
+    // Destruye el body del ladrillo en el mundo de Box2D.
+    ~Obstacle();
 
     // Sin logica propia: el movimiento lo resuelve world->Step().
     void update();
@@ -23,6 +25,7 @@ public:
     bool isHit() const { return hit; }
 
 private:
+    b2World* physicsWorld;
     b2Body* body;
     b2Vec2 size;
     bool hit;

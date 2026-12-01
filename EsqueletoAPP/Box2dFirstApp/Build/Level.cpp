@@ -111,7 +111,7 @@ void Level::load() {
     cannonPixelPos = sf::Vector2f(LAUNCH_X * SCALE, (GROUND_Y - GROUND_HALF_HEIGHT) * SCALE);
 
     // Primer ragdoll, cargado en el canon.
-    ragdoll = new Ragdoll(&world, b2Vec2(LAUNCH_X, GROUND_Y - 1.0f));
+    ragdoll = new Ragdoll(&world, b2Vec2(LAUNCH_X, RAGDOLL_SPAWN_Y));
 
     // Cada nivel concreto crea aqui su formacion de ladrillos.
     configureObstacles();
@@ -128,7 +128,7 @@ void Level::load() {
 void Level::respawnRagdoll() {
     // Reemplaza el ragdoll usado por uno nuevo en el canon.
     delete ragdoll;
-    ragdoll = new Ragdoll(&world, b2Vec2(LAUNCH_X, GROUND_Y - 1.0f));
+    ragdoll = new Ragdoll(&world, b2Vec2(LAUNCH_X, RAGDOLL_SPAWN_Y));
     launched = false;
 }
 

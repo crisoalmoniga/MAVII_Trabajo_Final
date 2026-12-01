@@ -30,7 +30,7 @@ b2Body* Ragdoll::createLimb(b2World* world, const b2Vec2& center, float w, float
 }
 
 Ragdoll::Ragdoll(b2World* world, const b2Vec2& position)
-    : Collidable(Kind::Ragdoll) {
+    : Collidable(Kind::Ragdoll), physicsWorld(world) {
 
     // El torso es la referencia: el resto de las partes se ubica en
     // posiciones relativas a el.
@@ -71,6 +71,16 @@ Ragdoll::Ragdoll(b2World* world, const b2Vec2& position)
     joinAt(torso, rightArm, position + b2Vec2(TORSO_W / 2.0f, -TORSO_H / 4.0f));
     joinAt(torso, leftLeg, position + b2Vec2(-TORSO_W / 4.0f, TORSO_H / 2.0f));
     joinAt(torso, rightLeg, position + b2Vec2(TORSO_W / 4.0f, TORSO_H / 2.0f));
+}
+
+Ragdoll::~Ragdoll() {
+    // Al destruir un body, Box2D elimina tambien los joints que lo usan.
+    physicsWorld->DestroyBody(torso);
+    physicsWorld->DestroyBody(head);
+    physicsWorld->DestroyBody(leftArm);
+    physicsWorld->DestroyBody(rightArm);
+    physicsWorld->DestroyBody(leftLeg);
+    physicsWorld->DestroyBody(rightLeg);
 }
 
 void Ragdoll::update() {

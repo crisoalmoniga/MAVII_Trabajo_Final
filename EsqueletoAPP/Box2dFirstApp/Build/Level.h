@@ -60,6 +60,9 @@ protected:
     static constexpr float GROUND_HALF_HEIGHT = 0.5f;
     // Posicion horizontal del canon.
     static constexpr float LAUNCH_X = 2.5f;
+    // Altura (centro del torso) a la que se carga cada ragdoll. Queda por
+    // encima del piso para que las piernas no nazcan incrustadas en el.
+    static constexpr float RAGDOLL_SPAWN_Y = GROUND_Y - 1.6f;
     static constexpr float MAX_POWER = 12.0f;
     // Cantidad de ragdolls (disparos) disponibles por nivel.
     static constexpr int MAX_LIVES = 5;

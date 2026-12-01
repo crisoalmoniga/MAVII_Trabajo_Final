@@ -10,6 +10,10 @@
 class Ragdoll : public Collidable {
 public:
     Ragdoll(b2World* world, const b2Vec2& position);
+    // Destruye los bodies del ragdoll en el mundo de Box2D (los joints se
+    // eliminan junto con ellos). Sin esto los bodies quedarian en el mundo
+    // apuntando a un objeto ya liberado.
+    ~Ragdoll();
 
     // Sin logica propia: cada parte se actualiza dentro de world->Step().
     void update();
@@ -36,6 +40,8 @@ private:
     // Asocia el body con este Ragdoll mediante el user data, para
     // identificarlo en los contactos (igual que en Obstacle).
     void tag(b2Body* body);
+
+    b2World* physicsWorld;
 
     b2Body* torso;
     b2Body* head;

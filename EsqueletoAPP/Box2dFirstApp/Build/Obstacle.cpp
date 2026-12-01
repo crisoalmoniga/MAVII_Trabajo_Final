@@ -2,7 +2,7 @@
 #include "../Src/Box2DHelper.h"
 
 Obstacle::Obstacle(b2World* world, const b2Vec2& position, const b2Vec2& sz)
-    : Collidable(Kind::Obstacle), size(sz), hit(false) {
+    : Collidable(Kind::Obstacle), physicsWorld(world), size(sz), hit(false) {
 
     // Body dinamico rectangular con densidad 1.0, friccion 0.4 y
     // restitucion 0.1 (rebote bajo para que la pared sea estable). El
@@ -13,6 +13,10 @@ Obstacle::Obstacle(b2World* world, const b2Vec2& position, const b2Vec2& sz)
     // Asocia el body con este objeto para poder identificarlo como
     // obstaculo en CollisionManager::BeginContact.
     body->GetUserData().pointer = reinterpret_cast<uintptr_t>(static_cast<Collidable*>(this));
+}
+
+Obstacle::~Obstacle() {
+    physicsWorld->DestroyBody(body);
 }
 
 void Obstacle::update() {
