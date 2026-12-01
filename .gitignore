@@ -36,6 +36,8 @@ x64/
 Debug/
 Release/
 build/
+# Excepcion: en este proyecto "Build" contiene el codigo fuente del juego
+!EsqueletoAPP/Box2dFirstApp/Build/
 *.log
 
 # Archivos de CMake (si los usás)

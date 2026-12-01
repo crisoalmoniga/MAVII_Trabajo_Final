@@ -1,0 +1,97 @@
+#pragma once
+#include <SFML/Graphics.hpp>
+#include <box2d/box2d.h>
+#include <vector>
+#include "CollisionManager.h"
+#include "Obstacle.h"
+#include "Ragdoll.h"
+#include "Counter.h"
+
+// Clase base de los niveles. Concentra lo comun a todos: mundo de Box2D,
+// piso, limites de pantalla, canon, apuntado, disparo y HUD. Cada nivel
+// concreto (Level1..Level5) solo define la disposicion de sus ladrillos
+// redefiniendo configureObstacles() (patron Template Method).
+class Level {
+public:
+    // Puntos que otorga cada ladrillo derribado.
+    static constexpr int POINTS_PER_BRICK = 100;
+
+    explicit Level(Counter* counter, int levelNumber = 1, int requiredScore = 200);
+    virtual ~Level();
+
+    // load() crea el piso, los limites, el canon y los ladrillos.
+    // update() avanza la simulacion un frame y procesa el input.
+    // render() dibuja todos los elementos del nivel.
+    void load();
+    void update(sf::RenderWindow& window);
+    void render(sf::RenderWindow& window);
+
+    // El nivel esta completo cuando todos los obstaculos fueron golpeados.
+    bool isComplete() const;
+    // El nivel fallo cuando se agotaron los ragdolls sin completarlo.
+    bool isFailed() const { return failed; }
+    // Cantidad de ladrillos derribados en este nivel.
+    int getHits() const;
+
+protected:
+    // Cada nivel define aqui su formacion de ladrillos, usando spawnWall,
+    // spawnPyramid y spawnPyramidOn.
+    virtual void configureObstacles() = 0;
+
+    // Crea un ladrillo en la posicion (x, y).
+    void spawnObstacle(float x, float y, float w = 0.6f, float h = 0.35f);
+
+    // Pared apoyada en el piso. Devuelve el borde superior de la fila mas
+    // alta, para poder apilar otra formacion encima (ver spawnPyramidOn).
+    float spawnWall(float baseX, int cols, int rows, float brickW = 0.55f, float brickH = 0.35f);
+    // Piramide apoyada en el piso: baseCols ladrillos en la fila inferior,
+    // con un ladrillo menos en cada fila superior.
+    float spawnPyramid(float baseX, int baseCols, float brickW = 0.55f, float brickH = 0.35f);
+    // Piramide apoyada sobre floorY (borde superior de otra formacion).
+    float spawnPyramidOn(float baseX, int baseCols, float floorY, float brickW = 0.55f, float brickH = 0.35f);
+
+    // Pixeles por metro (conversion de unidades de Box2D a SFML).
+    static constexpr float SCALE = 30.0f;
+    // Dimensiones del area jugable en metros (ventana de 800x600 pixeles).
+    static constexpr float WORLD_WIDTH = 800.0f / SCALE;
+    static constexpr float WORLD_HEIGHT = 600.0f / SCALE;
+    // Posicion vertical (centro) y semi-altura del piso.
+    static constexpr float GROUND_Y = 17.0f;
+    static constexpr float GROUND_HALF_HEIGHT = 0.5f;
+    // Posicion horizontal del canon.
+    static constexpr float LAUNCH_X = 2.5f;
+    static constexpr float MAX_POWER = 12.0f;
+    // Cantidad de ragdolls (disparos) disponibles por nivel.
+    static constexpr int MAX_LIVES = 5;
+
+    b2World world;
+    CollisionManager collisionManager;
+    std::vector<Obstacle*> obstacles;
+    Ragdoll* ragdoll;
+    Counter* counter;
+
+    int livesRemaining;
+    bool failed;
+    // Numero de nivel y puntaje requerido para avanzar. Se reciben desde
+    // Game y se usan solo para mostrarlos en el HUD.
+    int levelNumber;
+    int requiredScore;
+
+    // Angulo (grados) y potencia del disparo, calculados a partir de la
+    // posicion del mouse respecto del canon.
+    float aimAngleDeg;
+    float power;
+    // Indica si el ragdoll actual ya fue disparado. Mientras es true no se
+    // actualiza el apuntado.
+    bool launched;
+    sf::Vector2f cannonPixelPos;
+    sf::Vector2i mousePixel;
+
+    sf::Font font;
+    bool fontLoaded;
+    sf::Text hudText;
+
+private:
+    // Elimina el ragdoll usado y carga uno nuevo en el canon.
+    void respawnRagdoll();
+};

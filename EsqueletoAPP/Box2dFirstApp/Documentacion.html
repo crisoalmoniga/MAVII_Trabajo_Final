@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TP Final MAVII - Documentaci&#243;n</title>
+<style>
+  :root {
+    --bg: #f6f7f9;
+    --panel: #ffffff;
+    --text: #1d2330;
+    --muted: #5b6475;
+    --border: #dfe3ea;
+    --accent: #2f6fdb;
+    --accent-soft: #e8f0fd;
+    --code-bg: #eef1f6;
+    --ok: #2e8b57;
+    --warn: #b7791f;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #12151c;
+      --panel: #1a1f29;
+      --text: #e6e9ef;
+      --muted: #9aa4b5;
+      --border: #2a3140;
+      --accent: #6aa0ff;
+      --accent-soft: #1f2a40;
+      --code-bg: #232a38;
+      --ok: #55c08a;
+      --warn: #e0b05a;
+    }
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font: 16px/1.65 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  .layout { display: flex; max-width: 1180px; margin: 0 auto; }
+  nav {
+    position: sticky; top: 0; align-self: flex-start;
+    width: 250px; flex-shrink: 0;
+    height: 100vh; overflow-y: auto;
+    padding: 28px 18px 28px 24px;
+    border-right: 1px solid var(--border);
+  }
+  nav h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin: 0 0 12px; }
+  nav a {
+    display: block; padding: 6px 10px; margin: 1px 0;
+    border-radius: 6px; color: var(--text); text-decoration: none; font-size: 14.5px;
+  }
+  nav a:hover { background: var(--accent-soft); color: var(--accent); }
+  main { flex: 1; min-width: 0; padding: 36px 40px 80px; }
+  header.hero { margin-bottom: 32px; }
+  header.hero h1 { font-size: 34px; line-height: 1.2; margin: 0 0 8px; }
+  header.hero p { margin: 0; color: var(--muted); font-size: 17px; max-width: 62ch; }
+  section { margin-top: 44px; scroll-margin-top: 20px; }
+  h2 { font-size: 24px; margin: 0 0 14px; padding-bottom: 8px; border-bottom: 1px solid var(--border); }
+  h3 { font-size: 18px; margin: 26px 0 8px; }
+  p { margin: 0 0 14px; max-width: 78ch; }
+  ul, ol { margin: 0 0 14px; padding-left: 22px; max-width: 78ch; }
+  li { margin: 4px 0; }
+  code {
+    background: var(--code-bg); padding: 1px 6px; border-radius: 5px;
+    font: 0.9em ui-monospace, SFMono-Regular, Consolas, monospace;
+  }
+  pre {
+    background: var(--code-bg); border: 1px solid var(--border);
+    padding: 14px 16px; border-radius: 8px; overflow-x: auto;
+    font: 13.5px/1.55 ui-monospace, SFMono-Regular, Consolas, monospace;
+    margin: 0 0 16px;
+  }
+  pre code { background: none; padding: 0; font-size: inherit; }
+  .table-wrap { overflow-x: auto; margin: 0 0 18px; }
+  table { border-collapse: collapse; width: 100%; background: var(--panel); border: 1px solid var(--border); border-radius: 8px; font-size: 14.5px; }
+  th, td { text-align: left; padding: 9px 12px; border-bottom: 1px solid var(--border); vertical-align: top; }
+  th { background: var(--accent-soft); font-weight: 600; }
+  tr:last-child td { border-bottom: none; }
+  .callout {
+    border-left: 4px solid var(--accent); background: var(--accent-soft);
+    padding: 12px 16px; border-radius: 0 8px 8px 0; margin: 0 0 18px; max-width: 78ch;
+  }
+  .callout.warn { border-left-color: var(--warn); }
+  .callout p:last-child { margin-bottom: 0; }
+  .callout strong { display: block; margin-bottom: 2px; }
+  figure { margin: 0 0 20px; }
+  figure svg { width: 100%; height: auto; background: var(--panel); border: 1px solid var(--border); border-radius: 10px; }
+  figcaption { color: var(--muted); font-size: 13.5px; margin-top: 6px; }
+  .kbd {
+    display: inline-block; min-width: 1.6em; padding: 1px 8px; text-align: center;
+    border: 1px solid var(--border); border-bottom-width: 2px; border-radius: 6px;
+    background: var(--panel); font: 0.88em ui-monospace, Consolas, monospace;
+  }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; margin: 0 0 18px; }
+  .card { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; }
+  .card h4 { margin: 0 0 4px; font-size: 15.5px; }
+  .card p { margin: 0; font-size: 14.5px; color: var(--muted); }
+  @media (max-width: 860px) {
+    .layout { display: block; }
+    nav { position: static; width: auto; height: auto; border-right: none; border-bottom: 1px solid var(--border); padding: 16px 16px 8px; }
+    nav a { display: inline-block; }
+    main { padding: 24px 16px 60px; }
+    header.hero h1 { font-size: 28px; }
+  }
+</style>
+</head>
+<body>
+<div class="layout">
+
+<nav aria-label="&#205;ndice">
+  <h2>Contenido</h2>
+  <a href="#resumen">Resumen</a>
+  <a href="#controles">Controles</a>
+  <a href="#estructura">Estructura del proyecto</a>
+  <a href="#flujo">Flujo del juego</a>
+  <a href="#fisica">F&#237;sica con Box2D</a>
+  <a href="#disparo">Apuntado y disparo</a>
+  <a href="#puntaje">Puntaje y progresi&#243;n</a>
+  <a href="#niveles">Niveles</a>
+  <a href="#interfaz">Interfaz y ventana</a>
+  <a href="#parametros">Par&#225;metros ajustables</a>
+  <a href="#compilar">Compilar y ejecutar</a>
+  <a href="#materia">Relaci&#243;n con la materia</a>
+</nav>
+
+<main>
+
+<header class="hero">
+  <h1>TP Final MAVII</h1>
+  <p>Documentaci&#243;n del funcionamiento del juego: un ca&#241;&#243;n que dispara ragdolls contra paredes de ladrillos, desarrollado en C++ con Box2D (f&#237;sica) y SFML (ventana y dibujo).</p>
+</header>
+
+<section id="resumen">
+  <h2>Resumen</h2>
+  <p>El jugador controla un ca&#241;&#243;n ubicado a la izquierda de la pantalla. Cada nivel tiene una formaci&#243;n de ladrillos a la derecha y el jugador dispone de <strong>5 ragdolls</strong> (mu&#241;ecos articulados) para derribarla. Cada ladrillo derribado suma <strong>100 puntos</strong>; al alcanzar el puntaje requerido por el nivel se pasa al siguiente. El juego tiene <strong>5 niveles</strong> y cada uno cambia la forma de la formaci&#243;n para aumentar la dificultad.</p>
+  <div class="grid">
+    <div class="card"><h4>Tecnolog&#237;as</h4><p>C++17, Box2D 2.4 (f&#237;sica de cuerpos r&#237;gidos) y SFML (ventana, entrada y gr&#225;ficos).</p></div>
+    <div class="card"><h4>Ventana</h4><p>800 x 600 l&#243;gicos, 60 FPS, redimensionable manteniendo la proporci&#243;n 4:3.</p></div>
+    <div class="card"><h4>Objetivo</h4><p>Alcanzar el puntaje de cada nivel antes de quedarse sin ragdolls.</p></div>
+  </div>
+</section>
+
+<section id="controles">
+  <h2>Controles</h2>
+  <div class="table-wrap">
+  <table>
+    <tr><th>Acci&#243;n</th><th>Entrada</th></tr>
+    <tr><td>Empezar desde el men&#250;</td><td><span class="kbd">ENTER</span></td></tr>
+    <tr><td>Apuntar</td><td>Mover el mouse: el ca&#241;&#243;n gira hacia el cursor (mira roja)</td></tr>
+    <tr><td>Regular la fuerza</td><td>Distancia del mouse al ca&#241;&#243;n: m&#225;s lejos, m&#225;s fuerza (barra FUERZA a la izquierda)</td></tr>
+    <tr><td>Disparar</td><td>Click izquierdo o <span class="kbd">ESPACIO</span></td></tr>
+    <tr><td>Pasar al siguiente nivel</td><td><span class="kbd">ENTER</span> en la pantalla de nivel completado</td></tr>
+  </table>
+  </div>
+  <p>El juego solo lee el mouse y el teclado cuando su ventana tiene el foco, para que acciones hechas en otras ventanas no disparen el ca&#241;&#243;n.</p>
+</section>
+
+<section id="estructura">
+  <h2>Estructura del proyecto</h2>
+  <p>El c&#243;digo del juego est&#225; repartido en dos carpetas dentro de <code>EsqueletoAPP/Box2dFirstApp</code>: <code>Src/</code> (punto de entrada, bucle principal y utilidades del esqueleto de la materia) y <code>Build/</code> (clases del juego y archivos del proyecto de Visual Studio).</p>
+
+  <h3>Relaci&#243;n entre clases</h3>
+<pre>Game
+ |-- Menu
+ |-- Counter
+ `-- Level  (Level1 ... Level5)
+      |-- b2World + CollisionManager
+      |-- Ragdoll
+      `-- Obstacle  (uno por ladrillo)</pre>
+
+  <div class="table-wrap">
+  <table>
+    <tr><th>Archivo</th><th>Responsabilidad</th></tr>
+    <tr><td><code>Src/Box2dEmptyApp.cpp</code></td><td>Punto de entrada: crea <code>Game</code> y ejecuta su bucle.</td></tr>
+    <tr><td><code>Src/Game.h / .cpp</code></td><td>Ventana, bucle principal, m&#225;quina de estados, puntaje acumulado y vista con letterbox.</td></tr>
+    <tr><td><code>Src/Box2DHelper.h</code></td><td>Funciones auxiliares para crear bodies y fixtures de Box2D (provisto por la materia).</td></tr>
+    <tr><td><code>Src/SFMLRenderer.*</code></td><td>Dibujo de depuraci&#243;n de Box2D sobre SFML (provisto por la materia).</td></tr>
+    <tr><td><code>Build/Level.*</code></td><td>Clase base de los niveles: mundo de Box2D, piso, l&#237;mites, ca&#241;&#243;n, apuntado, disparo, vidas y HUD.</td></tr>
+    <tr><td><code>Build/Level1 ... Level5</code></td><td>Cada uno define la formaci&#243;n de ladrillos de su nivel y su puntaje requerido.</td></tr>
+    <tr><td><code>Build/Obstacle.*</code></td><td>Un ladrillo: body din&#225;mico de Box2D m&#225;s su dibujo.</td></tr>
+    <tr><td><code>Build/Ragdoll.*</code></td><td>Mu&#241;eco articulado de 6 partes unidas por revolute joints.</td></tr>
+    <tr><td><code>Build/CollisionManager.*</code></td><td>Escucha los contactos de Box2D y cuenta los ladrillos golpeados.</td></tr>
+    <tr><td><code>Build/Counter.*</code></td><td>Panel superior derecho con disparos realizados y puntaje total.</td></tr>
+    <tr><td><code>Build/Menu.*</code></td><td>Pantalla de inicio.</td></tr>
+    <tr><td><code>Build/font.ttf</code></td><td>Tipograf&#237;a usada en todos los textos.</td></tr>
+  </table>
+  </div>
+
+  <h3>Patr&#243;n de dise&#241;o de los niveles</h3>
+  <p><code>Level</code> implementa todo lo com&#250;n (patr&#243;n Template Method). Las subclases solo redefinen <code>configureObstacles()</code> para construir su formaci&#243;n usando tres herramientas heredadas: <code>spawnWall</code> (pared de columnas por filas), <code>spawnPyramid</code> (pir&#225;mide apoyada en el piso) y <code>spawnPyramidOn</code> (pir&#225;mide apoyada sobre otra formaci&#243;n).</p>
+</section>
+
+<section id="flujo">
+  <h2>Flujo del juego</h2>
+  <p><code>Game::run()</code> repite en cada iteraci&#243;n tres pasos: <code>processEvents()</code> (cierre de ventana y cambio de tama&#241;o), <code>update()</code> (l&#243;gica seg&#250;n el estado) y <code>render()</code> (dibujo). El estado actual determina qu&#233; hacen las dos &#250;ltimas.</p>
+
+  <figure>
+    <svg viewBox="0 0 760 230" role="img" aria-label="Diagrama de estados del juego">
+      <defs>
+        <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M0,0 L10,5 L0,10 z" fill="currentColor"/>
+        </marker>
+      </defs>
+      <g style="color:var(--muted)" fill="none" stroke="currentColor" stroke-width="1.6">
+        <path d="M120,112 H178" marker-end="url(#arr)"/>
+        <path d="M290,112 H378" marker-end="url(#arr)"/>
+        <path d="M455,90 V40 H235 V88" marker-end="url(#arr)"/>
+        <path d="M235,134 V196 H665 V136" marker-end="url(#arr)"/>
+      </g>
+      <g fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.6">
+        <rect x="10" y="90" width="110" height="44" rx="8"/>
+        <rect x="180" y="90" width="110" height="44" rx="8"/>
+        <rect x="380" y="90" width="150" height="44" rx="8"/>
+        <rect x="600" y="90" width="130" height="44" rx="8"/>
+      </g>
+      <g fill="var(--text)" font-family="ui-monospace,Consolas,monospace" font-size="13" text-anchor="middle">
+        <text x="65" y="117">MENU</text>
+        <text x="235" y="117">PLAYING</text>
+        <text x="455" y="117">LEVEL_COMPLETE</text>
+        <text x="665" y="117">GAME_OVER</text>
+      </g>
+      <g fill="var(--muted)" font-family="system-ui,sans-serif" font-size="12.5" text-anchor="middle">
+        <text x="149" y="100">ENTER</text>
+        <text x="334" y="100">objetivo</text>
+        <text x="334" y="132">alcanzado</text>
+        <text x="345" y="32">ENTER (siguiente nivel)</text>
+        <text x="450" y="214">sin ragdolls, o nivel 5 superado</text>
+      </g>
+    </svg>
+    <figcaption>M&#225;quina de estados de <code>Game</code>. <code>PAUSED</code> existe en el esqueleto original pero no tiene pantalla implementada.</figcaption>
+  </figure>
+
+  <div class="table-wrap">
+  <table>
+    <tr><th>Estado</th><th>Qu&#233; ocurre</th></tr>
+    <tr><td><code>MENU</code></td><td>Se muestra el t&#237;tulo. <code>Menu::isStartPressed()</code> espera ENTER y entonces se crea el nivel 1.</td></tr>
+    <tr><td><code>PLAYING</code></td><td>Se actualiza el nivel, se recalcula el puntaje y se eval&#250;an las condiciones de avance y de fallo.</td></tr>
+    <tr><td><code>LEVEL_COMPLETE</code></td><td>Cartel con el puntaje del nivel. Con ENTER se destruye el nivel actual y se crea el siguiente.</td></tr>
+    <tr><td><code>GAME_OVER</code></td><td>Mensaje final: "Juego completado!" si se super&#243; el nivel 5, o "Sin ragdolls restantes..." si el jugador perdi&#243;.</td></tr>
+  </table>
+  </div>
+
+  <h3>Un frame dentro de un nivel</h3>
+  <ol>
+    <li>Si el ragdoll actual no fue disparado y la ventana tiene foco, se lee el mouse y se calculan &#225;ngulo y fuerza. Un click o ESPACIO dispara.</li>
+    <li><code>world.Step(1/60, 8, 3)</code> avanza la simulaci&#243;n f&#237;sica un frame.</li>
+    <li>Si el ragdoll disparado ya se detuvo y el nivel no est&#225; completo: se carga uno nuevo en el ca&#241;&#243;n (si quedan vidas) o el nivel se marca como fallido.</li>
+    <li>En <code>render()</code> se dibuja: borde, piso, ca&#241;&#243;n, ladrillos, ragdoll (solo si fue disparado), mira, barra de fuerza y HUD.</li>
+  </ol>
+</section>
+
+<section id="fisica">
+  <h2>F&#237;sica con Box2D</h2>
+  <p>Cada nivel crea su propio <code>b2World</code> con gravedad (0, 9.8). El eje y crece hacia abajo, igual que en pantalla, por eso la gravedad es positiva. Box2D trabaja en metros y SFML en p&#237;xeles: todos los objetos se dibujan multiplicando por <code>SCALE = 30</code> p&#237;xeles por metro.</p>
+
+  <h3>Cuerpos del mundo</h3>
+  <div class="table-wrap">
+  <table>
+    <tr><th>Elemento</th><th>Tipo de body</th><th>Propiedades</th></tr>
+    <tr><td>Piso, paredes laterales y techo</td><td>Est&#225;tico</td><td>Fricci&#243;n 0.8. Delimitan el &#225;rea jugable (26.7 x 20 m) para que nada salga de la pantalla.</td></tr>
+    <tr><td>Ladrillos</td><td>Din&#225;mico, rectangular</td><td>Densidad 1.0, fricci&#243;n 0.4, restituci&#243;n 0.1.</td></tr>
+    <tr><td>Partes del ragdoll</td><td>Din&#225;mico</td><td>Torso densidad 1.0; cabeza y extremidades 0.8. Fricci&#243;n 0.3, restituci&#243;n 0.1.</td></tr>
+  </table>
+  </div>
+
+  <h3>El ragdoll</h3>
+  <p>Est&#225; formado por seis bodies: torso, cabeza (c&#237;rculo), dos brazos y dos piernas (rect&#225;ngulos). Cada extremidad se une al torso con un <code>b2RevoluteJoint</code> anclado en cuello, hombros y caderas, con l&#237;mite de giro de &plusmn;72&deg; (<code>&plusmn;0.4&pi;</code> rad), de modo que se comporte como una articulaci&#243;n real.</p>
+  <p>Las partes comparten un <code>groupIndex</code> de colisi&#243;n negativo (&minus;1), lo que evita que choquen entre s&#237;; sin ese filtro las extremidades chocar&#237;an contra el torso y el mu&#241;eco vibrar&#237;a.</p>
+
+  <h3>Detecci&#243;n de colisiones</h3>
+  <p><code>CollisionManager</code> hereda de <code>b2ContactListener</code> y se registra con <code>world.SetContactListener()</code>. Box2D invoca <code>BeginContact()</code> cuando dos fixtures empiezan a tocarse. Para saber a qu&#233; objeto pertenece cada body, <code>Ragdoll</code> y <code>Obstacle</code> guardan en el <em>user data</em> del body un puntero a su clase base <code>Collidable</code>, que tiene un atributo <code>kind</code> (Ragdoll u Obstacle).</p>
+  <p>Cuando un contacto es ragdoll contra ladrillo, el ladrillo se marca como golpeado (cambia a color rojizo) y se incrementa el contador de hits. Cada ladrillo se cuenta una sola vez, aunque siga en contacto varios frames.</p>
+
+  <h3>Fin del vuelo de un ragdoll</h3>
+  <p><code>Ragdoll::isAtRest()</code> devuelve verdadero si el torso est&#225; dormido (Box2D duerme los cuerpos que llevan tiempo quietos) o si su velocidad lineal es menor a 0.5 m/s. Es la se&#241;al para cargar el siguiente ragdoll.</p>
+</section>
+
+<section id="disparo">
+  <h2>Apuntado y disparo</h2>
+  <p>La posici&#243;n del mouse se convierte a coordenadas de la vista con <code>window.mapPixelToCoords()</code>, para que el apuntado siga siendo correcto cuando la ventana se estira. Con el vector <code>(dx, dy)</code> desde el ca&#241;&#243;n hasta el cursor:</p>
+<pre><code>angulo   = atan2(-dy, dx)                  // limitado a [-80, 80] grados
+potencia = clamp(distancia / 25, 1, 12)    // distancia = sqrt(dx^2 + dy^2)
+impulso  = ( cos(angulo) * potencia, -sin(angulo) * potencia )</code></pre>
+  <p>El signo negativo de <code>dy</code> y del seno compensa que el eje y de la pantalla crece hacia abajo. El impulso se aplica con <code>ApplyLinearImpulseToCenter</code> al torso y, con el 60% de intensidad, a la cabeza; el resto del cuerpo sigue el movimiento arrastrado por los joints.</p>
+  <p>Un impulso cambia la velocidad de forma instant&#225;nea (<code>p = m &middot; v</code>), a diferencia de una fuerza, que acelera el cuerpo de a poco. Por eso es la herramienta adecuada para simular un disparo.</p>
+  <p>El ragdoll permanece oculto mientras se apunta y solo se dibuja una vez disparado. La barra <strong>FUERZA</strong> (izquierda) muestra la potencia actual y cambia de color: verde (baja), amarillo (media) y rojo (alta).</p>
+</section>
+
+<section id="puntaje">
+  <h2>Puntaje y progresi&#243;n</h2>
+  <ul>
+    <li>Cada ladrillo derribado vale <strong>100 puntos</strong> (<code>Level::POINTS_PER_BRICK</code>).</li>
+    <li>Para pasar de nivel hay que alcanzar un puntaje obtenido <strong>dentro de ese nivel</strong>: <code>200 &times; n&#250;mero de nivel</code> (200, 400, 600, 800 y 1000).</li>
+    <li>Tambi&#233;n se avanza si se derriban todos los ladrillos, aunque no se haya llegado al objetivo.</li>
+    <li>Si se agotan los 5 ragdolls sin cumplir ninguna de las dos condiciones, el juego termina.</li>
+    <li>El panel superior derecho muestra el puntaje <strong>total acumulado</strong> de todos los niveles; el HUD central muestra el puntaje del nivel actual contra su objetivo.</li>
+  </ul>
+
+  <div class="callout warn">
+    <strong>D&#243;nde est&#225; definido el objetivo de cada nivel</strong>
+    <p>La condici&#243;n real de avance se calcula en <code>Game::requiredScoreForLevel()</code> (<code>Src/Game.h</code>, constante <code>SCORE_STEP = 200</code>). Adem&#225;s, cada <code>LevelN.cpp</code> recibe ese mismo valor en su constructor, pero solo para mostrarlo en el HUD. Si se modifica la dificultad, hay que actualizar ambos lugares para que coincidan.</p>
+  </div>
+</section>
+
+<section id="niveles">
+  <h2>Niveles</h2>
+  <p>Cada nivel usa una formaci&#243;n distinta para variar la forma de derribarla y aumentar la dificultad.</p>
+  <div class="table-wrap">
+  <table>
+    <tr><th>Nivel</th><th>Formaci&#243;n</th><th>Ladrillos</th><th>Puntaje requerido</th></tr>
+    <tr><td>1</td><td>Pared simple de 3 columnas x 6 filas</td><td>18</td><td>200 (2 ladrillos)</td></tr>
+    <tr><td>2</td><td>Pir&#225;mide con base de 6 ladrillos</td><td>21</td><td>400 (4 ladrillos)</td></tr>
+    <tr><td>3</td><td>Dos torres separadas de 2 x 8</td><td>32</td><td>600 (6 ladrillos)</td></tr>
+    <tr><td>4</td><td>Fortaleza: pared de 5 x 4 con una pir&#225;mide de 3 encima</td><td>26</td><td>800 (8 ladrillos)</td></tr>
+    <tr><td>5</td><td>Dos torres de 2 x 9 y un castillo central (pared de 4 x 5 m&#225;s pir&#225;mide de 3)</td><td>62</td><td>1000 (10 ladrillos)</td></tr>
+  </table>
+  </div>
+  <p>Las formaciones se apoyan sobre la superficie del piso (<code>GROUND_Y &minus; GROUND_HALF_HEIGHT</code>) y los ladrillos de una misma fila tienen una separaci&#243;n de 0.02 m. Los niveles 4 y 5 aprovechan que <code>spawnWall</code> devuelve la altura de su borde superior para apilar la pir&#225;mide justo encima.</p>
+</section>
+
+<section id="interfaz">
+  <h2>Interfaz y ventana</h2>
+  <div class="grid">
+    <div class="card"><h4>HUD central</h4><p>Estado del disparo, n&#250;mero de nivel, puntaje del nivel contra su objetivo y vidas (ragdolls) restantes.</p></div>
+    <div class="card"><h4>Panel derecho</h4><p>Disparos realizados y puntaje total acumulado, alineado al borde derecho seg&#250;n el ancho del texto.</p></div>
+    <div class="card"><h4>Barra de fuerza</h4><p>A la izquierda, visible solo mientras se apunta.</p></div>
+  </div>
+  <h3>Proporci&#243;n al redimensionar</h3>
+  <p>El juego se dibuja siempre en una vista l&#243;gica de 800 x 600. Al cambiar el tama&#241;o de la ventana, <code>Game::applyLetterboxView()</code> compara la proporci&#243;n de la ventana con la del juego (4:3) y ajusta el viewport de la vista: si la ventana es m&#225;s ancha quedan franjas negras a los costados, y si es m&#225;s alta, arriba y abajo. El contenido nunca se deforma.</p>
+  <h3>Cantidad de cuadros por segundo</h3>
+  <p>La ventana se limita a 60 FPS (<code>setFramerateLimit(60)</code>), coherente con el paso de simulaci&#243;n fijo de 1/60 s usado en <code>world.Step()</code>.</p>
+</section>
+
+<section id="parametros">
+  <h2>Par&#225;metros ajustables</h2>
+  <div class="table-wrap">
+  <table>
+    <tr><th>Qu&#233; se quiere cambiar</th><th>D&#243;nde</th></tr>
+    <tr><td>Cantidad de ragdolls por nivel</td><td><code>Level::MAX_LIVES</code> (<code>Build/Level.h</code>)</td></tr>
+    <tr><td>Fuerza m&#225;xima de disparo</td><td><code>Level::MAX_POWER</code> y el divisor 25 en <code>Level::update()</code></td></tr>
+    <tr><td>Puntos por ladrillo</td><td><code>Level::POINTS_PER_BRICK</code></td></tr>
+    <tr><td>Objetivo de puntaje por nivel</td><td><code>Game::SCORE_STEP</code> (<code>Src/Game.h</code>) y el constructor de cada <code>LevelN.cpp</code></td></tr>
+    <tr><td>Cantidad de niveles</td><td><code>Game::MAX_LEVEL</code>, el <code>switch</code> de <code>Game::startLevel()</code> y los archivos <code>LevelN</code> del proyecto</td></tr>
+    <tr><td>Forma de una formaci&#243;n</td><td><code>configureObstacles()</code> de cada <code>LevelN.cpp</code></td></tr>
+    <tr><td>Gravedad</td><td>Constructor de <code>Level</code> (<code>b2Vec2(0, 9.8)</code>)</td></tr>
+    <tr><td>Estabilidad de la pared</td><td>Fricci&#243;n en <code>Obstacle.cpp</code> y <code>kStaticFriction</code> en <code>Level.cpp</code></td></tr>
+    <tr><td>Umbral para considerar detenido al ragdoll</td><td><code>kRestSpeed</code> en <code>Level.cpp</code></td></tr>
+  </table>
+  </div>
+</section>
+
+<section id="compilar">
+  <h2>Compilar y ejecutar</h2>
+  <ol>
+    <li>Abrir <code>EsqueletoAPP/Box2dFirstApp/Build/Box2dEmptyApp_Cris.sln</code> en Visual Studio 2022.</li>
+    <li>Seleccionar la configuraci&#243;n <strong>Debug | x64</strong> y compilar (<span class="kbd">F7</span>).</li>
+    <li>Ejecutar con <span class="kbd">F5</span>. El ejecutable se genera en <code>Bin/Debug/Box2dEmptyApp.exe</code>.</li>
+  </ol>
+  <div class="callout">
+    <strong>Dependencias</strong>
+    <p>Las bibliotecas de Box2D y SFML se toman de la carpeta <code>EsqueletoAPP/Externo</code> (rutas relativas configuradas en el <code>.vcxproj</code>). El juego carga la tipograf&#237;a <code>font.ttf</code> desde el directorio de trabajo: al ejecutar desde Visual Studio se usa la copia de <code>Build/</code>, y al ejecutar el <code>.exe</code> directamente debe haber una copia junto a &#233;l (en <code>Bin/Debug/</code>).</p>
+  </div>
+</section>
+
+<section id="materia">
+  <h2>Relaci&#243;n con la materia</h2>
+  <p>El trabajo aplica los contenidos de <em>Modelos y Algoritmos para Videojuegos II</em>:</p>
+  <div class="table-wrap">
+  <table>
+    <tr><th>Unidad</th><th>Conceptos aplicados en el juego</th></tr>
+    <tr><td>2 - Fuerzas y Box2D</td><td>Creaci&#243;n de <code>b2World</code>, bodies est&#225;ticos y din&#225;micos, shapes, fixtures (densidad, fricci&#243;n, restituci&#243;n), gravedad e integraci&#243;n Box2D con SFML.</td></tr>
+    <tr><td>3 - Conservaci&#243;n de la energ&#237;a</td><td>Cantidad de movimiento e impulso: el disparo cambia de forma instant&#225;nea la velocidad del ragdoll.</td></tr>
+    <tr><td>4 - Cuerpos r&#237;gidos</td><td>Masa, centro de masa y rotaci&#243;n de cada parte del ragdoll y de los ladrillos.</td></tr>
+    <tr><td>5 - Colisiones</td><td><code>b2ContactListener</code> (<code>BeginContact</code>) y <code>b2RevoluteJoint</code> con l&#237;mites de &#225;ngulo.</td></tr>
+  </table>
+  </div>
+  <p>El letterbox con <code>sf::View</code>, el apuntado con mouse y las comprobaciones de foco de ventana corresponden a SFML (ventana y entrada), visto en la materia anterior.</p>
+</section>
+
+</main>
+</div>
+</body>
+</html>
