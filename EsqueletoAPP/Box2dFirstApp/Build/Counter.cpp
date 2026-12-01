@@ -52,6 +52,12 @@ int Counter::getCount() const {
     return count;
 }
 
+void Counter::reset() {
+    count = 0;
+    score = 0;
+    update();
+}
+
 void Counter::setScore(int newScore) {
     score = newScore;
 }

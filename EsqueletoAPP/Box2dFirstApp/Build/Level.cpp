@@ -27,6 +27,7 @@ Level::Level(Counter* counter, int levelNumber, int requiredScore)
       aimAngleDeg(35.0f),
       power(6.0f),
       launched(false),
+      fireLocked(true),
       fontLoaded(false) {
 }
 
@@ -130,6 +131,8 @@ void Level::respawnRagdoll() {
     delete ragdoll;
     ragdoll = new Ragdoll(&world, b2Vec2(LAUNCH_X, RAGDOLL_SPAWN_Y));
     launched = false;
+    // Si el boton sigue apretado, no se dispara el nuevo ragdoll hasta soltarlo.
+    fireLocked = true;
 }
 
 void Level::update(sf::RenderWindow& window) {
@@ -161,8 +164,14 @@ void Level::update(sf::RenderWindow& window) {
 
         // Disparo con click izquierdo o con la barra espaciadora, mientras
         // queden ragdolls disponibles.
-        if (livesRemaining > 0 &&
-            (sf::Mouse::isButtonPressed(sf::Mouse::Left) || sf::Keyboard::isKeyPressed(sf::Keyboard::Space))) {
+        bool firePressed = sf::Mouse::isButtonPressed(sf::Mouse::Left) || sf::Keyboard::isKeyPressed(sf::Keyboard::Space);
+
+        // Con el disparo bloqueado se ignora el input hasta que se suelten
+        // ambos controles (ver lockFire).
+        if (fireLocked && !firePressed)
+            fireLocked = false;
+
+        if (!fireLocked && livesRemaining > 0 && firePressed) {
             // Impulso con la direccion del angulo (en radianes) y modulo
             // igual a la potencia. El seno es negativo por el eje y.
             float rad = aimAngleDeg * b2_pi / 180.0f;
@@ -310,7 +319,7 @@ void Level::render(sf::RenderWindow& window) {
     if (fontLoaded) {
         // HUD superior centrado: estado del disparo, nivel, puntaje contra
         // el objetivo y ragdolls restantes.
-        std::string line1 = launched ? "Ragdoll lanzado!" : "Click o ESPACIO para disparar";
+        std::string line1 = launched ? "Bombita lanzado!" : "Click o ESPACIO para disparar";
         std::string line2 = "Nivel " + std::to_string(levelNumber)
             + "   Puntaje " + std::to_string(collisionManager.getHits() * POINTS_PER_BRICK) + "/" + std::to_string(requiredScore)
             + "   Vidas " + std::to_string(livesRemaining) + "/" + std::to_string(MAX_LIVES);
@@ -331,6 +340,15 @@ void Level::render(sf::RenderWindow& window) {
         panel.setOutlineThickness(1.0f);
         window.draw(panel);
         window.draw(hudText);
+
+        // Ayuda de la tecla de pausa, alineada a la derecha en la parte
+        // inferior (el centro queda libre para los textos de los menus).
+        sf::Text pauseHint("ESC o P: pausa", font, 14);
+        pauseHint.setFillColor(sf::Color(150, 150, 160));
+        sf::FloatRect hintBounds = pauseHint.getLocalBounds();
+        pauseHint.setOrigin(hintBounds.left + hintBounds.width, hintBounds.top + hintBounds.height / 2.0f);
+        pauseHint.setPosition(WORLD_WIDTH * SCALE - 14.0f, WORLD_HEIGHT * SCALE - 18.0f);
+        window.draw(pauseHint);
     }
 }
 

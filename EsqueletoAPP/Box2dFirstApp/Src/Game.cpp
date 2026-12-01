@@ -12,12 +12,25 @@ Game::Game()
       currentLevel(nullptr),
       levelIndex(0),
       totalScore(0),
+      scoreAtLevelStart(0),
+      lostGame(false),
       state(MENU) {
     // Limite de 60 FPS: la simulacion de Box2D avanza 1/60 de segundo por
     // frame (ver Level::update), por lo que el ritmo debe ser estable.
     window.setFramerateLimit(60);
     window.setView(view);
-    menu = new Menu(window);
+
+    mainMenu = new Menu("TP Final MAVII", { "Jugar", "Controles", "Salir" });
+    mainMenu->setHint("Flechas o W/S para elegir  -  ENTER o click para confirmar");
+
+    pauseMenu = new Menu("PAUSA", { "Continuar", "Reiniciar nivel", "Menu principal" });
+    pauseMenu->setHint("ESC o P para continuar");
+    pauseMenu->setDimBackground(true);
+
+    // El contenido del menu de fin de juego se define al llegar a ese estado.
+    gameOverMenu = new Menu("Fin del juego", { "Menu principal" });
+    gameOverMenu->setDimBackground(true);
+
     counter = new Counter();
 
     fontLoaded = font.loadFromFile("font.ttf");
@@ -29,6 +42,14 @@ Game::Game()
     }
 }
 
+Game::~Game() {
+    delete currentLevel;
+    delete mainMenu;
+    delete pauseMenu;
+    delete gameOverMenu;
+    delete counter;
+}
+
 void Game::run() {
     // Bucle principal: eventos, actualizacion y dibujado en cada iteracion.
     while (window.isOpen()) {
@@ -38,15 +59,162 @@ void Game::run() {
     }
 }
 
+Menu* Game::activeMenu() {
+    switch (state) {
+    case MENU:      return mainMenu;
+    case PAUSED:    return pauseMenu;
+    case GAME_OVER: return gameOverMenu;
+    default:        return nullptr;
+    }
+}
+
 void Game::processEvents() {
     sf::Event event;
     while (window.pollEvent(event)) {
-        if (event.type == sf::Event::Closed)
+        if (event.type == sf::Event::Closed) {
             window.close();
-        else if (event.type == sf::Event::Resized)
+            continue;
+        }
+        if (event.type == sf::Event::Resized) {
             // Al cambiar el tamano de la ventana se recalcula la vista.
             applyLetterboxView(event.size.width, event.size.height);
+            continue;
+        }
+        // Si la ventana pierde el foco durante la partida se pausa sola.
+        if (event.type == sf::Event::LostFocus) {
+            if (state == PLAYING)
+                pauseGame();
+            continue;
+        }
+
+        const bool keyPressed = event.type == sf::Event::KeyPressed;
+        const bool leftClick = event.type == sf::Event::MouseButtonPressed &&
+                               event.mouseButton.button == sf::Mouse::Left;
+
+        switch (state) {
+        case MENU:
+        case GAME_OVER: {
+            Menu* menu = activeMenu();
+            menu->handleEvent(event, window);
+            handleMenuChoice(menu->consumeActivated());
+            break;
+        }
+
+        case PAUSED: {
+            // ESC o P reanudan sin pasar por el menu.
+            if (keyPressed && (event.key.code == sf::Keyboard::Escape || event.key.code == sf::Keyboard::P)) {
+                resumeGame();
+                break;
+            }
+            pauseMenu->handleEvent(event, window);
+            handleMenuChoice(pauseMenu->consumeActivated());
+            break;
+        }
+
+        case CONTROLS:
+            if (leftClick || (keyPressed && (event.key.code == sf::Keyboard::Escape ||
+                                              event.key.code == sf::Keyboard::Return ||
+                                              event.key.code == sf::Keyboard::Space ||
+                                              event.key.code == sf::Keyboard::BackSpace)))
+                goToMainMenu();
+            break;
+
+        case PLAYING:
+            if (keyPressed && (event.key.code == sf::Keyboard::Escape || event.key.code == sf::Keyboard::P))
+                pauseGame();
+            break;
+
+        case LEVEL_COMPLETE:
+            // ENTER o click inician el siguiente nivel.
+            if (leftClick || (keyPressed && event.key.code == sf::Keyboard::Return)) {
+                startLevel(levelIndex + 1);
+                state = PLAYING;
+            }
+            break;
+        }
     }
+}
+
+void Game::handleMenuChoice(int choice) {
+    if (choice < 0)
+        return;
+
+    switch (state) {
+    case MENU:
+        if (choice == 0)
+            startNewGame();
+        else if (choice == 1)
+            state = CONTROLS;
+        else
+            window.close();
+        break;
+
+    case PAUSED:
+        if (choice == 0) {
+            resumeGame();
+        } else if (choice == 1) {
+            // Reinicia el nivel actual; el puntaje acumulado no cambia
+            // porque el del nivel en curso todavia no se habia sumado.
+            startLevel(levelIndex);
+            state = PLAYING;
+        } else {
+            goToMainMenu();
+        }
+        break;
+
+    case GAME_OVER:
+        if (choice == 0) {
+            if (lostGame) {
+                // Reintenta el nivel en el que se perdio, descartando lo
+                // sumado durante el intento fallido.
+                totalScore = scoreAtLevelStart;
+                startLevel(levelIndex);
+                state = PLAYING;
+            } else {
+                startNewGame();
+            }
+        } else {
+            goToMainMenu();
+        }
+        break;
+
+    default:
+        break;
+    }
+}
+
+void Game::startNewGame() {
+    totalScore = 0;
+    counter->reset();
+    startLevel(1);
+    state = PLAYING;
+}
+
+void Game::goToMainMenu() {
+    state = MENU;
+    mainMenu->reset();
+}
+
+void Game::pauseGame() {
+    state = PAUSED;
+    pauseMenu->reset();
+}
+
+void Game::resumeGame() {
+    state = PLAYING;
+    // El click usado para elegir "Continuar" no debe disparar el canon.
+    if (currentLevel)
+        currentLevel->lockFire();
+}
+
+void Game::enterGameOver(bool lost) {
+    lostGame = lost;
+    if (lost)
+        gameOverMenu->setContent("Sin Bombitas restantes", { "Reintentar nivel", "Menu principal" });
+    else
+        gameOverMenu->setContent("Juego completado!", { "Jugar de nuevo", "Menu principal" });
+    gameOverMenu->setHint("Puntaje total: " + std::to_string(totalScore));
+    state = GAME_OVER;
 }
 
 // Mantiene la proporcion 4:3 del juego al estirar la ventana, agregando
@@ -81,6 +249,7 @@ void Game::startLevel(int index) {
     // Libera el nivel anterior (su destructor elimina ragdoll y obstaculos).
     delete currentLevel;
     levelIndex = index;
+    scoreAtLevelStart = totalScore;
 
     switch (levelIndex) {
     case 1: currentLevel = new Level1(counter); break;
@@ -93,68 +262,96 @@ void Game::startLevel(int index) {
 }
 
 void Game::update() {
-    // Cada estado ejecuta su logica y decide la transicion al siguiente.
-    switch (state) {
-    case MENU:
-        if (menu->isStartPressed()) {
-            state = PLAYING;
-            startLevel(1);  // Arranca en el nivel 1
-        }
-        break;
+    // Solo la partida en curso necesita actualizacion por frame; el resto
+    // de los estados se resuelve con los eventos (ver processEvents). En
+    // pausa no se llama a Level::update, por lo que la simulacion se detiene.
+    if (state != PLAYING || !currentLevel)
+        return;
 
-    case PLAYING:
-        if (currentLevel) {
-            currentLevel->update(window);
-            // Puntaje mostrado: acumulado de niveles anteriores mas el del
-            // nivel en curso.
-            int levelScore = currentLevel->getHits() * Level::POINTS_PER_BRICK;
-            counter->setScore(totalScore + levelScore);
-            counter->update();
+    currentLevel->update(window);
+    // Puntaje mostrado: acumulado de niveles anteriores mas el del nivel
+    // en curso.
+    int levelScore = currentLevel->getHits() * Level::POINTS_PER_BRICK;
+    counter->setScore(totalScore + levelScore);
+    counter->update();
 
-            // Se avanza de nivel al alcanzar el puntaje requerido (no es
-            // necesario derribar toda la formacion) o si se la derriba entera.
-            bool reachedTarget = levelScore >= requiredScoreForLevel(levelIndex);
+    // Se avanza de nivel al alcanzar el puntaje requerido (no es necesario
+    // derribar toda la formacion) o si se la derriba entera.
+    bool reachedTarget = levelScore >= requiredScoreForLevel(levelIndex);
 
-            if (reachedTarget || currentLevel->isComplete()) {
-                // El puntaje del nivel se suma al total recien al finalizarlo,
-                // para no contarlo dos veces.
-                totalScore += levelScore;
-                state = (levelIndex < MAX_LEVEL) ? LEVEL_COMPLETE : GAME_OVER;
-            } else if (currentLevel->isFailed()) {
-                totalScore += levelScore;
-                state = GAME_OVER;
-            }
-        }
-        break;
-
-    case LEVEL_COMPLETE:
-        // Espera la confirmacion con ENTER antes de iniciar el siguiente nivel.
-        if (window.hasFocus() && sf::Keyboard::isKeyPressed(sf::Keyboard::Enter)) {
-            startLevel(levelIndex + 1);
-            state = PLAYING;
-        }
-        break;
-
-    case PAUSED:
-        // Logica de pausa
-        break;
-
-    case GAME_OVER:
-        // Logica de fin de juego
-        break;
+    if (reachedTarget || currentLevel->isComplete()) {
+        // El puntaje del nivel se suma al total recien al finalizarlo,
+        // para no contarlo dos veces.
+        totalScore += levelScore;
+        if (levelIndex < MAX_LEVEL)
+            state = LEVEL_COMPLETE;
+        else
+            enterGameOver(false);
+    } else if (currentLevel->isFailed()) {
+        totalScore += levelScore;
+        enterGameOver(true);
     }
+}
+
+void Game::drawControls() {
+    if (!fontLoaded)
+        return;
+
+    sf::Text title("Controles", font, 44);
+    title.setFillColor(sf::Color::White);
+    title.setOutlineColor(sf::Color(20, 20, 25));
+    title.setOutlineThickness(3.0f);
+    sf::FloatRect tb = title.getLocalBounds();
+    title.setOrigin(tb.left + tb.width / 2.0f, tb.top + tb.height / 2.0f);
+    title.setPosition(400.0f, 90.0f);
+    window.draw(title);
+
+    sf::Text body(
+        "Mouse: apuntar el canon\n"
+        "Distancia al canon: fuerza del disparo\n"
+        "Click izquierdo o ESPACIO: disparar\n"
+        "ESC o P: pausa\n"
+        "Flechas o W/S y ENTER: moverse por los menus\n"
+        "\n"
+        "Objetivo: derribar ladrillos para llegar al\n"
+        "puntaje de cada nivel. Tenes 5 Bombitas por nivel.",
+        font, 21);
+    body.setFillColor(sf::Color(225, 225, 230));
+    body.setLineSpacing(1.35f);
+    sf::FloatRect bb = body.getLocalBounds();
+    body.setOrigin(bb.left + bb.width / 2.0f, bb.top + bb.height / 2.0f);
+    body.setPosition(400.0f, 315.0f);
+    window.draw(body);
+
+    sf::Text hint("ESC o ENTER para volver", font, 16);
+    hint.setFillColor(sf::Color(150, 150, 160));
+    sf::FloatRect hb = hint.getLocalBounds();
+    hint.setOrigin(hb.left + hb.width / 2.0f, hb.top + hb.height / 2.0f);
+    hint.setPosition(400.0f, 565.0f);
+    window.draw(hint);
 }
 
 void Game::render() {
     window.clear(sf::Color(30, 30, 40));
     switch (state) {
     case MENU:
-        menu->draw(window);
+        mainMenu->draw(window);
+        break;
+
+    case CONTROLS:
+        drawControls();
         break;
 
     case PLAYING:
         if (currentLevel) currentLevel->render(window);
         counter->draw(window);
+        break;
+
+    case PAUSED:
+        // Se dibuja la partida congelada y encima el menu de pausa.
+        if (currentLevel) currentLevel->render(window);
+        counter->draw(window);
+        pauseMenu->draw(window);
         break;
 
     case LEVEL_COMPLETE:
@@ -183,23 +380,10 @@ void Game::render() {
         }
         break;
 
-    case PAUSED:
-        // Renderizar menu de pausa
-        break;
-
     case GAME_OVER:
         if (currentLevel) currentLevel->render(window);
         counter->draw(window);
-        if (fontLoaded) {
-            // El mensaje depende de si el juego termino por victoria o
-            // porque se agotaron los ragdolls en un nivel.
-            bool failed = currentLevel && currentLevel->isFailed();
-            messageText.setString(failed ? "Sin ragdolls restantes..." : "Juego completado!");
-            sf::FloatRect bounds = messageText.getLocalBounds();
-            messageText.setOrigin(bounds.left + bounds.width / 2.0f, bounds.top + bounds.height / 2.0f);
-            messageText.setPosition(400.0f, 300.0f);
-            window.draw(messageText);
-        }
+        gameOverMenu->draw(window);
         break;
     }
     window.display();

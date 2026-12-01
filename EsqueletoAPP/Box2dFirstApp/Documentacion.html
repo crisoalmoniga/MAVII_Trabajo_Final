@@ -130,16 +130,16 @@
 
 <header class="hero">
   <h1>TP Final MAVII</h1>
-  <p>Documentaci&#243;n del funcionamiento del juego: un ca&#241;&#243;n que dispara ragdolls contra paredes de ladrillos, desarrollado en C++ con Box2D (f&#237;sica) y SFML (ventana y dibujo).</p>
+  <p>Documentaci&#243;n del funcionamiento del juego: un ca&#241;&#243;n que dispara a Bombita (un ragdoll) contra paredes de ladrillos, desarrollado en C++ con Box2D (f&#237;sica) y SFML (ventana y dibujo).</p>
 </header>
 
 <section id="resumen">
   <h2>Resumen</h2>
-  <p>El jugador controla un ca&#241;&#243;n ubicado a la izquierda de la pantalla. Cada nivel tiene una formaci&#243;n de ladrillos a la derecha y el jugador dispone de <strong>5 ragdolls</strong> (mu&#241;ecos articulados) para derribarla. Cada ladrillo derribado suma <strong>100 puntos</strong>; al alcanzar el puntaje requerido por el nivel se pasa al siguiente. El juego tiene <strong>5 niveles</strong> y cada uno cambia la forma de la formaci&#243;n para aumentar la dificultad.</p>
+  <p>El jugador controla un ca&#241;&#243;n ubicado a la izquierda de la pantalla. Cada nivel tiene una formaci&#243;n de ladrillos a la derecha y el jugador dispone de <strong>5 Bombitas</strong> (Bombita es un ragdoll, es decir, un mu&#241;eco articulado) para derribarla. Cada ladrillo derribado suma <strong>100 puntos</strong>; al alcanzar el puntaje requerido por el nivel se pasa al siguiente. El juego tiene <strong>5 niveles</strong> y cada uno cambia la forma de la formaci&#243;n para aumentar la dificultad.</p>
   <div class="grid">
     <div class="card"><h4>Tecnolog&#237;as</h4><p>C++17, Box2D 2.4 (f&#237;sica de cuerpos r&#237;gidos) y SFML (ventana, entrada y gr&#225;ficos).</p></div>
     <div class="card"><h4>Ventana</h4><p>800 x 600 l&#243;gicos, 60 FPS, redimensionable manteniendo la proporci&#243;n 4:3.</p></div>
-    <div class="card"><h4>Objetivo</h4><p>Alcanzar el puntaje de cada nivel antes de quedarse sin ragdolls.</p></div>
+    <div class="card"><h4>Objetivo</h4><p>Alcanzar el puntaje de cada nivel antes de quedarse sin Bombitas.</p></div>
   </div>
 </section>
 
@@ -148,14 +148,16 @@
   <div class="table-wrap">
   <table>
     <tr><th>Acci&#243;n</th><th>Entrada</th></tr>
-    <tr><td>Empezar desde el men&#250;</td><td><span class="kbd">ENTER</span></td></tr>
+    <tr><td>Empezar a jugar</td><td>Opci&#243;n <strong>Jugar</strong> del men&#250; principal</td></tr>
     <tr><td>Apuntar</td><td>Mover el mouse: el ca&#241;&#243;n gira hacia el cursor (mira roja)</td></tr>
     <tr><td>Regular la fuerza</td><td>Distancia del mouse al ca&#241;&#243;n: m&#225;s lejos, m&#225;s fuerza (barra FUERZA a la izquierda)</td></tr>
     <tr><td>Disparar</td><td>Click izquierdo o <span class="kbd">ESPACIO</span></td></tr>
-    <tr><td>Pasar al siguiente nivel</td><td><span class="kbd">ENTER</span> en la pantalla de nivel completado</td></tr>
+    <tr><td>Pausar / reanudar</td><td><span class="kbd">ESC</span> o <span class="kbd">P</span> (tambi&#233;n se pausa sola si la ventana pierde el foco)</td></tr>
+    <tr><td>Moverse por los men&#250;s</td><td>Flechas arriba/abajo o <span class="kbd">W</span>/<span class="kbd">S</span>, y <span class="kbd">ENTER</span> o <span class="kbd">ESPACIO</span> para confirmar; tambi&#233;n con el mouse (click izquierdo)</td></tr>
+    <tr><td>Pasar al siguiente nivel</td><td><span class="kbd">ENTER</span> o click en la pantalla de nivel completado</td></tr>
   </table>
   </div>
-  <p>El juego solo lee el mouse y el teclado cuando su ventana tiene el foco, para que acciones hechas en otras ventanas no disparen el ca&#241;&#243;n.</p>
+  <p>Durante la partida el juego solo lee el mouse y el teclado cuando su ventana tiene el foco, para que acciones hechas en otras ventanas no disparen el ca&#241;&#243;n. El click usado para confirmar una opci&#243;n de men&#250; no dispara: el disparo queda bloqueado hasta soltar el bot&#243;n.</p>
 </section>
 
 <section id="estructura">
@@ -164,7 +166,7 @@
 
   <h3>Relaci&#243;n entre clases</h3>
 <pre>Game
- |-- Menu
+ |-- Menu  (menu principal, pausa y fin de juego)
  |-- Counter
  `-- Level  (Level1 ... Level5)
       |-- b2World + CollisionManager
@@ -175,7 +177,7 @@
   <table>
     <tr><th>Archivo</th><th>Responsabilidad</th></tr>
     <tr><td><code>Src/Box2dEmptyApp.cpp</code></td><td>Punto de entrada: crea <code>Game</code> y ejecuta su bucle.</td></tr>
-    <tr><td><code>Src/Game.h / .cpp</code></td><td>Ventana, bucle principal, m&#225;quina de estados, puntaje acumulado y vista con letterbox.</td></tr>
+    <tr><td><code>Src/Game.h / .cpp</code></td><td>Ventana, bucle principal, m&#225;quina de estados (men&#250;s, pausa, niveles), puntaje acumulado y vista con letterbox.</td></tr>
     <tr><td><code>Src/Box2DHelper.h</code></td><td>Funciones auxiliares para crear bodies y fixtures de Box2D (provisto por la materia).</td></tr>
     <tr><td><code>Src/SFMLRenderer.*</code></td><td>Dibujo de depuraci&#243;n de Box2D sobre SFML (provisto por la materia).</td></tr>
     <tr><td><code>Build/Level.*</code></td><td>Clase base de los niveles: mundo de Box2D, piso, l&#237;mites, ca&#241;&#243;n, apuntado, disparo, vidas y HUD.</td></tr>
@@ -184,7 +186,7 @@
     <tr><td><code>Build/Ragdoll.*</code></td><td>Mu&#241;eco articulado de 6 partes unidas por revolute joints.</td></tr>
     <tr><td><code>Build/CollisionManager.*</code></td><td>Escucha los contactos de Box2D y cuenta los ladrillos golpeados.</td></tr>
     <tr><td><code>Build/Counter.*</code></td><td>Panel superior derecho con disparos realizados y puntaje total.</td></tr>
-    <tr><td><code>Build/Menu.*</code></td><td>Pantalla de inicio.</td></tr>
+    <tr><td><code>Build/Menu.*</code></td><td>Men&#250; de opciones reutilizable (t&#237;tulo, opciones, selecci&#243;n con teclado o mouse). Se usa para el men&#250; principal, la pausa y el fin de juego.</td></tr>
     <tr><td><code>Build/font.ttf</code></td><td>Tipograf&#237;a usada en todos los textos.</td></tr>
   </table>
   </div>
@@ -195,51 +197,67 @@
 
 <section id="flujo">
   <h2>Flujo del juego</h2>
-  <p><code>Game::run()</code> repite en cada iteraci&#243;n tres pasos: <code>processEvents()</code> (cierre de ventana y cambio de tama&#241;o), <code>update()</code> (l&#243;gica seg&#250;n el estado) y <code>render()</code> (dibujo). El estado actual determina qu&#233; hacen las dos &#250;ltimas.</p>
+  <p><code>Game::run()</code> repite en cada iteraci&#243;n tres pasos: <code>processEvents()</code>, <code>update()</code> y <code>render()</code>. Los men&#250;s, la pausa y las pantallas de nivel completado se resuelven con los eventos de SFML (teclas y mouse) dentro de <code>processEvents()</code>; <code>update()</code> solo hace trabajo mientras el estado es <code>PLAYING</code>.</p>
 
   <figure>
-    <svg viewBox="0 0 760 230" role="img" aria-label="Diagrama de estados del juego">
+    <svg viewBox="0 0 760 300" role="img" aria-label="Diagrama de estados del juego">
       <defs>
         <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
           <path d="M0,0 L10,5 L0,10 z" fill="currentColor"/>
         </marker>
       </defs>
       <g style="color:var(--muted)" fill="none" stroke="currentColor" stroke-width="1.6">
-        <path d="M120,112 H178" marker-end="url(#arr)"/>
-        <path d="M290,112 H378" marker-end="url(#arr)"/>
-        <path d="M455,90 V40 H235 V88" marker-end="url(#arr)"/>
-        <path d="M235,134 V196 H665 V136" marker-end="url(#arr)"/>
+        <path d="M45,66 V126" marker-end="url(#arr)"/>
+        <path d="M85,128 V68" marker-end="url(#arr)"/>
+        <path d="M120,152 H198" marker-end="url(#arr)"/>
+        <path d="M310,152 H398" marker-end="url(#arr)"/>
+        <path d="M475,174 V215 H300 V177" marker-end="url(#arr)"/>
+        <path d="M255,130 V60 H680 V128" marker-end="url(#arr)"/>
+        <path d="M235,176 V228" marker-end="url(#arr)"/>
+        <path d="M275,228 V178" marker-end="url(#arr)"/>
+        <path d="M200,252 H90 V176" marker-end="url(#arr)"/>
+        <path d="M680,174 V290 H35 V176" marker-end="url(#arr)"/>
       </g>
       <g fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.6">
-        <rect x="10" y="90" width="110" height="44" rx="8"/>
-        <rect x="180" y="90" width="110" height="44" rx="8"/>
-        <rect x="380" y="90" width="150" height="44" rx="8"/>
-        <rect x="600" y="90" width="130" height="44" rx="8"/>
+        <rect x="10" y="20" width="110" height="44" rx="8"/>
+        <rect x="10" y="130" width="110" height="44" rx="8"/>
+        <rect x="200" y="130" width="110" height="44" rx="8"/>
+        <rect x="400" y="130" width="150" height="44" rx="8"/>
+        <rect x="620" y="130" width="120" height="44" rx="8"/>
+        <rect x="200" y="230" width="110" height="44" rx="8"/>
       </g>
       <g fill="var(--text)" font-family="ui-monospace,Consolas,monospace" font-size="13" text-anchor="middle">
-        <text x="65" y="117">MENU</text>
-        <text x="235" y="117">PLAYING</text>
-        <text x="455" y="117">LEVEL_COMPLETE</text>
-        <text x="665" y="117">GAME_OVER</text>
+        <text x="65" y="47">CONTROLS</text>
+        <text x="65" y="157">MENU</text>
+        <text x="255" y="157">PLAYING</text>
+        <text x="475" y="157">LEVEL_COMPLETE</text>
+        <text x="680" y="157">GAME_OVER</text>
+        <text x="255" y="257">PAUSED</text>
       </g>
-      <g fill="var(--muted)" font-family="system-ui,sans-serif" font-size="12.5" text-anchor="middle">
-        <text x="149" y="100">ENTER</text>
-        <text x="334" y="100">objetivo</text>
-        <text x="334" y="132">alcanzado</text>
-        <text x="345" y="32">ENTER (siguiente nivel)</text>
-        <text x="450" y="214">sin ragdolls, o nivel 5 superado</text>
+      <g fill="var(--muted)" font-family="system-ui,sans-serif" font-size="12.5">
+        <text x="100" y="100">Controles (volver: ESC)</text>
+        <text x="159" y="144" text-anchor="middle">Jugar</text>
+        <text x="354" y="144" text-anchor="middle">objetivo</text>
+        <text x="354" y="170" text-anchor="middle">alcanzado</text>
+        <text x="388" y="208" text-anchor="middle">ENTER</text>
+        <text x="468" y="52" text-anchor="middle">sin Bombitas, o nivel 5 superado</text>
+        <text x="228" y="206" text-anchor="end">ESC o P</text>
+        <text x="145" y="246" text-anchor="middle">Menu principal</text>
+        <text x="360" y="284" text-anchor="middle">Menu principal / reintentar</text>
       </g>
     </svg>
-    <figcaption>M&#225;quina de estados de <code>Game</code>. <code>PAUSED</code> existe en el esqueleto original pero no tiene pantalla implementada.</figcaption>
+    <figcaption>M&#225;quina de estados de <code>Game</code>. Desde <code>PAUSED</code> tambi&#233;n se puede continuar o reiniciar el nivel; desde <code>GAME_OVER</code>, reintentar el nivel o jugar de nuevo.</figcaption>
   </figure>
 
   <div class="table-wrap">
   <table>
     <tr><th>Estado</th><th>Qu&#233; ocurre</th></tr>
-    <tr><td><code>MENU</code></td><td>Se muestra el t&#237;tulo. <code>Menu::isStartPressed()</code> espera ENTER y entonces se crea el nivel 1.</td></tr>
-    <tr><td><code>PLAYING</code></td><td>Se actualiza el nivel, se recalcula el puntaje y se eval&#250;an las condiciones de avance y de fallo.</td></tr>
-    <tr><td><code>LEVEL_COMPLETE</code></td><td>Cartel con el puntaje del nivel. Con ENTER se destruye el nivel actual y se crea el siguiente.</td></tr>
-    <tr><td><code>GAME_OVER</code></td><td>Mensaje final: "Juego completado!" si se super&#243; el nivel 5, o "Sin ragdolls restantes..." si el jugador perdi&#243;.</td></tr>
+    <tr><td><code>MENU</code></td><td>Men&#250; principal con tres opciones: <strong>Jugar</strong> (empieza una partida nueva en el nivel 1), <strong>Controles</strong> y <strong>Salir</strong>.</td></tr>
+    <tr><td><code>CONTROLS</code></td><td>Pantalla con los controles del juego. ESC, ENTER o click vuelven al men&#250;.</td></tr>
+    <tr><td><code>PLAYING</code></td><td>Se actualiza el nivel, se recalcula el puntaje y se eval&#250;an las condiciones de avance y de fallo. ESC o P pausan.</td></tr>
+    <tr><td><code>PAUSED</code></td><td>La simulaci&#243;n se detiene (no se llama a <code>Level::update</code>) y se muestra el men&#250; de pausa: <strong>Continuar</strong>, <strong>Reiniciar nivel</strong> y <strong>Menu principal</strong>. ESC o P tambi&#233;n contin&#250;an.</td></tr>
+    <tr><td><code>LEVEL_COMPLETE</code></td><td>Cartel con el puntaje del nivel. Con ENTER (o click) se destruye el nivel actual y se crea el siguiente.</td></tr>
+    <tr><td><code>GAME_OVER</code></td><td>Men&#250; de fin de juego. Si se perdi&#243; ("Sin Bombitas restantes"): <strong>Reintentar nivel</strong> (descarta el puntaje del intento fallido) o <strong>Menu principal</strong>. Si se gan&#243; ("Juego completado!"): <strong>Jugar de nuevo</strong> o <strong>Menu principal</strong>. Muestra el puntaje total.</td></tr>
   </table>
   </div>
 
@@ -266,7 +284,7 @@
   </table>
   </div>
 
-  <h3>El ragdoll</h3>
+  <h3>Bombita, el ragdoll</h3>
   <p>Est&#225; formado por seis bodies: torso, cabeza (c&#237;rculo), dos brazos y dos piernas (rect&#225;ngulos). Cada extremidad se une al torso con un <code>b2RevoluteJoint</code> anclado en cuello, hombros y caderas, con l&#237;mite de giro de &plusmn;72&deg; (<code>&plusmn;0.4&pi;</code> rad), de modo que se comporte como una articulaci&#243;n real.</p>
   <p>Las partes comparten un <code>groupIndex</code> de colisi&#243;n negativo (&minus;1), lo que evita que choquen entre s&#237;; sin ese filtro las extremidades chocar&#237;an contra el torso y el mu&#241;eco vibrar&#237;a.</p>
 
@@ -295,7 +313,7 @@ impulso  = ( cos(angulo) * potencia, -sin(angulo) * potencia )</code></pre>
     <li>Cada ladrillo derribado vale <strong>100 puntos</strong> (<code>Level::POINTS_PER_BRICK</code>).</li>
     <li>Para pasar de nivel hay que alcanzar un puntaje obtenido <strong>dentro de ese nivel</strong>: <code>200 &times; n&#250;mero de nivel</code> (200, 400, 600, 800 y 1000).</li>
     <li>Tambi&#233;n se avanza si se derriban todos los ladrillos, aunque no se haya llegado al objetivo.</li>
-    <li>Si se agotan los 5 ragdolls sin cumplir ninguna de las dos condiciones, el juego termina.</li>
+    <li>Si se agotan las 5 Bombitas sin cumplir ninguna de las dos condiciones, el juego termina.</li>
     <li>El panel superior derecho muestra el puntaje <strong>total acumulado</strong> de todos los niveles; el HUD central muestra el puntaje del nivel actual contra su objetivo.</li>
   </ul>
 
@@ -324,7 +342,7 @@ impulso  = ( cos(angulo) * potencia, -sin(angulo) * potencia )</code></pre>
 <section id="interfaz">
   <h2>Interfaz y ventana</h2>
   <div class="grid">
-    <div class="card"><h4>HUD central</h4><p>Estado del disparo, n&#250;mero de nivel, puntaje del nivel contra su objetivo y vidas (ragdolls) restantes.</p></div>
+    <div class="card"><h4>HUD central</h4><p>Estado del disparo, n&#250;mero de nivel, puntaje del nivel contra su objetivo y vidas (Bombitas) restantes.</p></div>
     <div class="card"><h4>Panel derecho</h4><p>Disparos realizados y puntaje total acumulado, alineado al borde derecho seg&#250;n el ancho del texto.</p></div>
     <div class="card"><h4>Barra de fuerza</h4><p>A la izquierda, visible solo mientras se apunta.</p></div>
   </div>
@@ -339,7 +357,7 @@ impulso  = ( cos(angulo) * potencia, -sin(angulo) * potencia )</code></pre>
   <div class="table-wrap">
   <table>
     <tr><th>Qu&#233; se quiere cambiar</th><th>D&#243;nde</th></tr>
-    <tr><td>Cantidad de ragdolls por nivel</td><td><code>Level::MAX_LIVES</code> (<code>Build/Level.h</code>)</td></tr>
+    <tr><td>Cantidad de Bombitas por nivel</td><td><code>Level::MAX_LIVES</code> (<code>Build/Level.h</code>)</td></tr>
     <tr><td>Fuerza m&#225;xima de disparo</td><td><code>Level::MAX_POWER</code> y el divisor 25 en <code>Level::update()</code></td></tr>
     <tr><td>Puntos por ladrillo</td><td><code>Level::POINTS_PER_BRICK</code></td></tr>
     <tr><td>Objetivo de puntaje por nivel</td><td><code>Game::SCORE_STEP</code> (<code>Src/Game.h</code>) y el constructor de cada <code>LevelN.cpp</code></td></tr>

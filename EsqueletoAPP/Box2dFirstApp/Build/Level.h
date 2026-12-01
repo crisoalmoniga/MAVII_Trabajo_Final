@@ -33,6 +33,11 @@ public:
     // Cantidad de ladrillos derribados en este nivel.
     int getHits() const;
 
+    // Bloquea el disparo hasta que se suelten el click y la barra
+    // espaciadora. Evita que el click usado para confirmar una opcion de
+    // menu (o mantener apretado el boton) dispare el canon de inmediato.
+    void lockFire() { fireLocked = true; }
+
 protected:
     // Cada nivel define aqui su formacion de ladrillos, usando spawnWall,
     // spawnPyramid y spawnPyramidOn.
@@ -87,6 +92,7 @@ protected:
     // Indica si el ragdoll actual ya fue disparado. Mientras es true no se
     // actualiza el apuntado.
     bool launched;
+    bool fireLocked;
     sf::Vector2f cannonPixelPos;
     sf::Vector2i mousePixel;
 

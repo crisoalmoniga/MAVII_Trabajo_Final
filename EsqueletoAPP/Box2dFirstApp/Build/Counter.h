@@ -12,6 +12,8 @@ public:
     // Incrementa el contador cada vez que Level dispara un ragdoll.
     void increment();
     int getCount() const;
+    // Reinicia disparos y puntaje (nueva partida).
+    void reset();
 
     // Establece el puntaje total (calculado en Game a partir de los
     // ladrillos derribados).
