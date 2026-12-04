@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>TP Final MAVII - Documentaci&#243;n</title>
+<title>Bombita Cannon - Documentaci&#243;n</title>
 <style>
   :root {
     --bg: #f6f7f9;
@@ -129,7 +129,7 @@
 <main>
 
 <header class="hero">
-  <h1>TP Final MAVII</h1>
+  <h1>Bombita Cannon</h1>
   <p>Documentaci&#243;n del funcionamiento del juego: un ca&#241;&#243;n que dispara a Bombita (un ragdoll) contra paredes de ladrillos, desarrollado en C++ con Box2D (f&#237;sica) y SFML (ventana y dibujo).</p>
 </header>
 
@@ -177,7 +177,7 @@
   <div class="table-wrap">
   <table>
     <tr><th>Archivo</th><th>Responsabilidad</th></tr>
-    <tr><td><code>Src/Box2dEmptyApp.cpp</code></td><td>Punto de entrada: crea <code>Game</code> y ejecuta su bucle.</td></tr>
+    <tr><td><code>Src/main.cpp</code></td><td>Punto de entrada: crea <code>Game</code> y ejecuta su bucle.</td></tr>
     <tr><td><code>Src/Game.h / .cpp</code></td><td>Ventana, bucle principal, m&#225;quina de estados (men&#250;s, pausa, niveles), puntaje acumulado y vista con letterbox.</td></tr>
     <tr><td><code>Src/Box2DHelper.h</code></td><td>Funciones auxiliares para crear bodies y fixtures de Box2D (provisto por la materia).</td></tr>
     <tr><td><code>Src/SFMLRenderer.*</code></td><td>Dibujo de depuraci&#243;n de Box2D sobre SFML (provisto por la materia).</td></tr>
@@ -383,9 +383,9 @@ impulso  = ( cos(angulo) * potencia, -sin(angulo) * potencia )</code></pre>
 <section id="compilar">
   <h2>Compilar y ejecutar</h2>
   <ol>
-    <li>Abrir <code>EsqueletoAPP/Box2dFirstApp/Build/Box2dEmptyApp_Cris.sln</code> en Visual Studio 2022.</li>
+    <li>Abrir <code>EsqueletoAPP/Box2dFirstApp/Build/BombitaCannon.sln</code> en Visual Studio 2022.</li>
     <li>Seleccionar la configuraci&#243;n <strong>Debug | x64</strong> y compilar (<span class="kbd">F7</span>).</li>
-    <li>Ejecutar con <span class="kbd">F5</span>. El ejecutable se genera en <code>Bin/Debug/Box2dEmptyApp.exe</code>.</li>
+    <li>Ejecutar con <span class="kbd">F5</span>. El ejecutable se genera en <code>Bin/Debug/BombitaCannon.exe</code>.</li>
   </ol>
   <div class="callout">
     <strong>Dependencias</strong>
