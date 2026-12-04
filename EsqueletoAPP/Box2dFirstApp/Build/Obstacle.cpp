@@ -1,4 +1,5 @@
 #include "Obstacle.h"
+#include "Assets.h"
 #include "../Src/Box2DHelper.h"
 
 Obstacle::Obstacle(b2World* world, const b2Vec2& position, const b2Vec2& sz, Type blockType)
@@ -48,29 +49,28 @@ void Obstacle::draw(sf::RenderWindow& window) {
     const b2Vec2& pos = body->GetPosition();
     float angle = body->GetAngle();
 
-    sf::RectangleShape shape(sf::Vector2f(size.x * SCALE, size.y * SCALE));
-    shape.setOrigin(size.x * SCALE / 2.0f, size.y * SCALE / 2.0f);
-    shape.setPosition(pos.x * SCALE, pos.y * SCALE);
+    sf::Vector2f center(pos.x * SCALE, pos.y * SCALE);
+    sf::Vector2f sizePx(size.x * SCALE, size.y * SCALE);
     // Box2D trabaja los angulos en radianes; SFML espera grados.
-    shape.setRotation(angle * 180.0f / b2_pi);
+    float angleDeg = angle * 180.0f / b2_pi;
 
+    // Cada tipo de bloque usa su sprite, ubicado y rotado como el body.
     switch (type) {
     case Type::STONE:
-        shape.setFillColor(sf::Color(120, 120, 130));
+        // La piedra se dibuja como mosaico para no deformar la textura en
+        // los bloques altos y angostos.
+        Assets::drawCentered(window, Assets::STONE, center, angleDeg, sizePx, true);
         break;
     case Type::STEEL:
-        shape.setFillColor(sf::Color(70, 80, 100));
+        // Se elige el sprite segun la proporcion del bloque.
+        Assets::drawCentered(window, size.x > size.y * 1.2f ? Assets::STEEL_WIDE : Assets::STEEL_SQUARE,
+                             center, angleDeg, sizePx);
         break;
     default:
-        // Color rojizo si el ladrillo ya fue golpeado, marron en caso
-        // contrario.
-        shape.setFillColor(hit ? sf::Color(200, 80, 80) : sf::Color(139, 94, 60));
+        // El ladrillo golpeado cambia a un sprite con grietas.
+        Assets::drawCentered(window, hit ? Assets::BRICK_HIT : Assets::BRICK, center, angleDeg, sizePx);
         break;
     }
-    shape.setOutlineColor(sf::Color::Black);
-    shape.setOutlineThickness(1.0f);
-
-    window.draw(shape);
 }
 
 void Obstacle::markHit() {

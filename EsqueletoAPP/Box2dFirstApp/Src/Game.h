@@ -4,6 +4,7 @@
 #include "Menu.h"
 #include "Counter.h"
 #include "Audio.h"
+#include "Assets.h"
 
 
 
@@ -86,6 +87,8 @@ private:
     Counter* counter;
     // Efectos de sonido sintetizados (ver Audio).
     Audio* audio;
+    // Texturas del juego (ver Assets).
+    Assets* assets;
     int levelIndex;
     // Puntaje acumulado de los niveles ya finalizados (no incluye el nivel
     // en curso).

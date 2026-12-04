@@ -18,8 +18,8 @@ public:
     // Sin logica propia: cada parte se actualiza dentro de world->Step().
     void update();
 
-    // Dibuja cada parte (rectangulos para torso, brazos y piernas; circulo
-    // para la cabeza) segun la posicion y el angulo de su body.
+    // Dibuja el sprite de cada parte (torso, cabeza, brazos y piernas)
+    // segun la posicion y el angulo de su body.
     void draw(sf::RenderWindow& window);
 
     // Dispara el ragdoll aplicando un impulso lineal al torso y, en menor

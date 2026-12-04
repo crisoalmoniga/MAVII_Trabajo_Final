@@ -26,6 +26,10 @@ public:
     void update(sf::RenderWindow& window);
     void render(sf::RenderWindow& window);
 
+    // Dibuja el piso. Es igual en todos los niveles y tambien se ve detras
+    // de los menus, por lo que Game lo invoca para cualquier estado.
+    static void renderScenery(sf::RenderWindow& window);
+
     // El nivel esta completo cuando todos los ladrillos fueron derribados.
     bool isComplete() const;
     // El nivel fallo cuando se agotaron los ragdolls sin completarlo.

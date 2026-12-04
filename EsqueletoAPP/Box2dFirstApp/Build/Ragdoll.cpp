@@ -1,4 +1,5 @@
 #include "Ragdoll.h"
+#include "Assets.h"
 #include "../Src/Box2DHelper.h"
 
 namespace {
@@ -88,36 +89,24 @@ void Ragdoll::update() {
 }
 
 void Ragdoll::draw(sf::RenderWindow& window) {
-    // Dibuja un rectangulo con la posicion y el angulo del body recibido.
-    auto drawBox = [&](b2Body* body, float w, float h, sf::Color color) {
+    // Dibuja el sprite de una parte con la posicion y el angulo de su body
+    // (metros y radianes convertidos a pixeles y grados).
+    auto drawPart = [&](b2Body* body, Assets::Id sprite, float w, float h) {
         const b2Vec2& pos = body->GetPosition();
-        float angle = body->GetAngle();
-
-        sf::RectangleShape shape(sf::Vector2f(w * SCALE, h * SCALE));
-        shape.setOrigin(w * SCALE / 2.0f, h * SCALE / 2.0f);
-        shape.setPosition(pos.x * SCALE, pos.y * SCALE);
-        shape.setRotation(angle * 180.0f / b2_pi);
-        shape.setFillColor(color);
-        shape.setOutlineColor(sf::Color::Black);
-        shape.setOutlineThickness(1.0f);
-        window.draw(shape);
+        Assets::drawCentered(window, sprite, sf::Vector2f(pos.x * SCALE, pos.y * SCALE),
+                             body->GetAngle() * 180.0f / b2_pi, sf::Vector2f(w * SCALE, h * SCALE));
     };
 
-    drawBox(torso, TORSO_W, TORSO_H, sf::Color(70, 130, 200));
-    drawBox(leftArm, LIMB_W, LIMB_H, sf::Color(70, 130, 200));
-    drawBox(rightArm, LIMB_W, LIMB_H, sf::Color(70, 130, 200));
-    drawBox(leftLeg, LIMB_W, LIMB_H, sf::Color(50, 90, 150));
-    drawBox(rightLeg, LIMB_W, LIMB_H, sf::Color(50, 90, 150));
-
-    // La cabeza se dibuja como circulo.
-    const b2Vec2& headPos = head->GetPosition();
-    sf::CircleShape headShape(HEAD_RADIUS * SCALE);
-    headShape.setOrigin(HEAD_RADIUS * SCALE, HEAD_RADIUS * SCALE);
-    headShape.setPosition(headPos.x * SCALE, headPos.y * SCALE);
-    headShape.setFillColor(sf::Color(240, 200, 160));
-    headShape.setOutlineColor(sf::Color::Black);
-    headShape.setOutlineThickness(1.0f);
-    window.draw(headShape);
+    // Primero brazos y piernas y luego el torso y la cabeza, que quedan
+    // por encima.
+    drawPart(leftLeg, Assets::LEG, LIMB_W, LIMB_H);
+    drawPart(rightLeg, Assets::LEG, LIMB_W, LIMB_H);
+    drawPart(leftArm, Assets::ARM, LIMB_W, LIMB_H);
+    drawPart(rightArm, Assets::ARM, LIMB_W, LIMB_H);
+    drawPart(torso, Assets::TORSO, TORSO_W, TORSO_H);
+    // La cabeza es un circulo: su sprite es cuadrado, de lado igual al
+    // diametro.
+    drawPart(head, Assets::HEAD, HEAD_RADIUS * 2.0f, HEAD_RADIUS * 2.0f);
 }
 
 void Ragdoll::launch(const b2Vec2& impulse) {

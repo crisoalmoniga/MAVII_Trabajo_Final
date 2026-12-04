@@ -5,6 +5,7 @@
 #include "Level4.h"
 #include "Level5.h"
 #include "Audio.h"
+#include "Assets.h"
 #include <string>
 
 namespace {
@@ -31,6 +32,10 @@ Game::Game()
     // Sintetiza los efectos de sonido; el resto de las clases los reproduce
     // con Audio::play().
     audio = new Audio();
+
+    // Carga las texturas (sprites). Se crea despues de la ventana porque
+    // las texturas necesitan el contexto grafico de OpenGL.
+    assets = new Assets();
 
     // La segunda opcion alterna el perfil de dificultad cada vez que se
     // confirma; su texto se actualiza en cycleDifficulty().
@@ -63,6 +68,7 @@ Game::~Game() {
     delete gameOverMenu;
     delete counter;
     delete audio;
+    delete assets;
 }
 
 void Game::run() {
@@ -403,6 +409,9 @@ void Game::drawControls() {
 
 void Game::render() {
     window.clear(sf::Color(30, 30, 40));
+    // Fondo de 800 x 600 detras de todos los estados (menus y juego).
+    Assets::drawRegion(window, Assets::BACKGROUND, sf::Vector2f(0.0f, 0.0f), sf::Vector2f(800.0f, 600.0f));
+    Level::renderScenery(window);
     switch (state) {
     case MENU:
         mainMenu->draw(window);

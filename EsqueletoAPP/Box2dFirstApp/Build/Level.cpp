@@ -1,5 +1,6 @@
 #include "Level.h"
 #include "Audio.h"
+#include "Assets.h"
 #include "../Src/Box2DHelper.h"
 #include <algorithm>
 #include <cmath>
@@ -282,6 +283,14 @@ void Level::update(sf::RenderWindow& window) {
     }
 }
 
+void Level::renderScenery(sf::RenderWindow& window) {
+    // Piso: el sprite (pasto y tierra) se repite en horizontal desde el
+    // borde superior del piso hasta el final de la pantalla.
+    float groundTopPx = (GROUND_Y - GROUND_HALF_HEIGHT) * SCALE;
+    Assets::drawRegion(window, Assets::GROUND, sf::Vector2f(0.0f, groundTopPx),
+                       sf::Vector2f(WORLD_WIDTH * SCALE, WORLD_HEIGHT * SCALE - groundTopPx));
+}
+
 void Level::render(sf::RenderWindow& window) {
     // Borde del area jugable.
     sf::RectangleShape border(sf::Vector2f(WORLD_WIDTH * SCALE, WORLD_HEIGHT * SCALE));
@@ -291,50 +300,21 @@ void Level::render(sf::RenderWindow& window) {
     border.setOutlineThickness(2.0f);
     window.draw(border);
 
-    sf::RectangleShape groundShape(sf::Vector2f(WORLD_WIDTH * SCALE, 2.0f * GROUND_HALF_HEIGHT * SCALE));
-    groundShape.setOrigin(WORLD_WIDTH * SCALE / 2.0f, GROUND_HALF_HEIGHT * SCALE);
-    groundShape.setPosition(WORLD_WIDTH * SCALE / 2.0f, GROUND_Y * SCALE);
-    groundShape.setFillColor(sf::Color(60, 110, 60));
-    window.draw(groundShape);
+    // Canon: ruedas, tubo y base. Es solo visual (sin body de Box2D) y el
+    // tubo rota segun aimAngleDeg para apuntar al mouse. La boca forma parte
+    // del sprite del tubo.
+    Assets::drawCentered(window, Assets::CANNON_WHEEL, sf::Vector2f(cannonPixelPos.x - 16.0f, cannonPixelPos.y + 14.0f), 0.0f, sf::Vector2f(20.0f, 20.0f));
+    Assets::drawCentered(window, Assets::CANNON_WHEEL, sf::Vector2f(cannonPixelPos.x + 16.0f, cannonPixelPos.y + 14.0f), 0.0f, sf::Vector2f(20.0f, 20.0f));
 
-    // Canon: ruedas, tubo, boca y base. Es solo visual (sin body de Box2D)
-    // y el tubo rota segun aimAngleDeg para apuntar al mouse.
+    // El tubo de 66 x 20 pixeles gira alrededor de un punto a 8 pixeles de
+    // su extremo trasero: se dibuja centrado y se lo desplaza 25 pixeles
+    // (33 - 8) en la direccion de apuntado para que ese punto quede sobre
+    // la base.
     float rad = aimAngleDeg * b2_pi / 180.0f;
+    sf::Vector2f barrelCenter(cannonPixelPos.x + std::cos(rad) * 25.0f, cannonPixelPos.y - std::sin(rad) * 25.0f);
+    Assets::drawCentered(window, Assets::CANNON_BARREL, barrelCenter, -aimAngleDeg, sf::Vector2f(66.0f, 20.0f));
 
-    sf::CircleShape wheel(10.0f);
-    wheel.setOrigin(10.0f, 10.0f);
-    wheel.setFillColor(sf::Color(45, 45, 52));
-    wheel.setOutlineColor(sf::Color(20, 20, 24));
-    wheel.setOutlineThickness(2.0f);
-    wheel.setPosition(cannonPixelPos.x - 16.0f, cannonPixelPos.y + 14.0f);
-    window.draw(wheel);
-    wheel.setPosition(cannonPixelPos.x + 16.0f, cannonPixelPos.y + 14.0f);
-    window.draw(wheel);
-
-    sf::RectangleShape barrel(sf::Vector2f(66.0f, 20.0f));
-    barrel.setOrigin(8.0f, 10.0f);
-    barrel.setPosition(cannonPixelPos);
-    barrel.setRotation(-aimAngleDeg);
-    barrel.setFillColor(sf::Color(60, 60, 70));
-    barrel.setOutlineColor(sf::Color(30, 30, 36));
-    barrel.setOutlineThickness(2.0f);
-    window.draw(barrel);
-
-    // La boca del canon se ubica en la punta del tubo con la misma
-    // trigonometria usada para el impulso.
-    sf::CircleShape muzzle(10.0f);
-    muzzle.setOrigin(10.0f, 10.0f);
-    muzzle.setPosition(cannonPixelPos.x + std::cos(rad) * 58.0f, cannonPixelPos.y - std::sin(rad) * 58.0f);
-    muzzle.setFillColor(sf::Color(28, 28, 34));
-    window.draw(muzzle);
-
-    sf::CircleShape cannonBase(24.0f);
-    cannonBase.setOrigin(24.0f, 24.0f);
-    cannonBase.setPosition(cannonPixelPos);
-    cannonBase.setFillColor(sf::Color(100, 100, 114));
-    cannonBase.setOutlineColor(sf::Color(50, 50, 58));
-    cannonBase.setOutlineThickness(3.0f);
-    window.draw(cannonBase);
+    Assets::drawCentered(window, Assets::CANNON_BASE, cannonPixelPos, 0.0f, sf::Vector2f(48.0f, 48.0f));
 
     // Cuerdas de los pendulos: segmento entre los dos puntos de anclaje de
     // cada distance joint.

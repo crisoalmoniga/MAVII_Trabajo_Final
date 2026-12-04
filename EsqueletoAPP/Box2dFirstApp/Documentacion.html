@@ -120,6 +120,7 @@
   <a href="#disparo">Apuntado y disparo</a>
   <a href="#puntaje">Puntaje y progresi&#243;n</a>
   <a href="#niveles">Niveles</a>
+  <a href="#sprites">Sprites</a>
   <a href="#sonido">Sonido</a>
   <a href="#interfaz">Interfaz y ventana</a>
   <a href="#parametros">Par&#225;metros ajustables</a>
@@ -189,6 +190,7 @@
     <tr><td><code>Build/Ragdoll.*</code></td><td>Mu&#241;eco articulado de 6 partes unidas por revolute joints.</td></tr>
     <tr><td><code>Build/CollisionManager.*</code></td><td>Escucha los contactos de Box2D y cuenta los ladrillos golpeados.</td></tr>
     <tr><td><code>Build/Counter.*</code></td><td>Panel superior derecho con disparos realizados y puntaje total.</td></tr>
+    <tr><td><code>Build/Assets.*</code></td><td>Carga las texturas de <code>Build/assets/</code> y dibuja los sprites (ver secci&#243;n Sprites).</td></tr>
     <tr><td><code>Build/Audio.*</code></td><td>Efectos de sonido y m&#250;sica de fondo, reproducidos con SFML (ver secci&#243;n Sonido).</td></tr>
     <tr><td><code>Build/MusicSynth.*</code></td><td>Composici&#243;n y s&#237;ntesis de las dos pistas de m&#250;sica (men&#250; y partida).</td></tr>
     <tr><td><code>Build/Menu.*</code></td><td>Men&#250; de opciones reutilizable (t&#237;tulo, opciones, selecci&#243;n con teclado o mouse). Se usa para el men&#250; principal, la pausa y el fin de juego.</td></tr>
@@ -367,6 +369,26 @@ impulso  = ( cos(angulo) * potencia, -sin(angulo) * potencia )</code></pre>
   <p>Las formaciones se apoyan sobre la superficie del piso (<code>GROUND_Y &minus; GROUND_HALF_HEIGHT</code>) y los ladrillos de una misma fila tienen una separaci&#243;n de 0.02 m. Los bloques de piedra, los p&#233;ndulos y los arietes no suman puntos ni cuentan para completar el nivel. Los niveles 4 y 5 aprovechan que <code>spawnWall</code> devuelve la altura de su borde superior para apilar la pir&#225;mide justo encima.</p>
 </section>
 
+<section id="sprites">
+  <h2>Sprites</h2>
+  <p>Todos los elementos del juego se dibujan con sprites (<code>sf::Texture</code> y <code>sf::Sprite</code>) en lugar de formas geom&#233;tricas. Las im&#225;genes est&#225;n en <code>Build/assets/</code> (PNG) y las carga la clase <code>Assets</code> una sola vez al iniciar. Cada sprite se coloca en el centro del body de Box2D, con su &#225;ngulo y estirado al tama&#241;o del cuerpo (<code>Assets::drawCentered</code>); por eso gira junto con el bloque cuando se cae.</p>
+  <div class="table-wrap">
+  <table>
+    <tr><th>Archivo</th><th>Se usa en</th></tr>
+    <tr><td><code>brick.png</code> y <code>brick_hit.png</code></td><td>Ladrillos. Al ser golpeado, el ladrillo cambia al sprite con grietas.</td></tr>
+    <tr><td><code>stone.png</code></td><td>Bloques de piedra est&#225;ticos. Se repite como mosaico (<code>setRepeated</code>) para no deformarse en bloques altos y angostos.</td></tr>
+    <tr><td><code>steel_square.png</code> y <code>steel_wide.png</code></td><td>P&#233;ndulos (cuadrado) y arietes (alargado), seg&#250;n la proporci&#243;n del bloque.</td></tr>
+    <tr><td><code>head.png</code>, <code>torso.png</code>, <code>arm.png</code> y <code>leg.png</code></td><td>Las seis partes del Bombita.</td></tr>
+    <tr><td><code>cannon_barrel.png</code>, <code>cannon_base.png</code> y <code>cannon_wheel.png</code></td><td>Canon. El tubo rota hacia el mouse.</td></tr>
+    <tr><td><code>ground.png</code> y <code>background.png</code></td><td>Piso (se repite en horizontal) y fondo de 800 x 600. Se ven detr&#225;s de los men&#250;s y de los niveles.</td></tr>
+  </table>
+  </div>
+  <div class="callout">
+    <strong>D&#243;nde buscar los archivos</strong>
+    <p>El juego busca la carpeta <code>assets/</code> en el directorio de trabajo, igual que <code>font.ttf</code>. Al compilar, un evento posterior (<em>PostBuildEvent</em>) del proyecto copia <code>assets/</code> y <code>font.ttf</code> junto al ejecutable. Si falta un archivo, <code>Assets</code> usa una textura de color liso y el juego sigue funcionando. Para cambiar el aspecto de un elemento alcanza con reemplazar el PNG por otro del mismo nombre.</p>
+  </div>
+</section>
+
 <section id="sonido">
   <h2>Sonido</h2>
   <p>El juego incluye efectos de sonido y m&#250;sica de fondo. No usa archivos de audio: la clase <code>Audio</code> (<code>Build/Audio.*</code>) genera cada efecto al iniciar con ondas senoidales y ruido, y lo guarda en un <code>sf::SoundBuffer</code> mediante <code>loadFromSamples()</code>. La reproducci&#243;n usa un grupo de 16 <code>sf::Sound</code> que se reutilizan por turnos, as&#237; que varios sonidos pueden superponerse.</p>
@@ -421,6 +443,7 @@ impulso  = ( cos(angulo) * potencia, -sin(angulo) * potencia )</code></pre>
     <tr><td>Forma de una formaci&#243;n</td><td><code>configureObstacles()</code> de cada <code>LevelN.cpp</code></td></tr>
     <tr><td>Sonidos (frecuencias, duraciones, volumen)</td><td>Constructor de <code>Audio</code> y <code>effectVolume()</code> en <code>Build/Audio.cpp</code></td></tr>
     <tr><td>M&#250;sica (notas, tempo, timbres)</td><td><code>makeMenuTrack()</code> y <code>makeGameplayTrack()</code> en <code>Build/MusicSynth.cpp</code>; volumen en <code>kMusicVolume</code> (<code>Build/Audio.cpp</code>)</td></tr>
+    <tr><td>Aspecto de bloques, Bombita, canon y fondo</td><td>Archivos PNG de <code>Build/assets/</code> (mismos nombres); lista en <code>Assets.cpp</code></td></tr>
     <tr><td>Gravedad</td><td>Constructor de <code>Level</code> (<code>b2Vec2(0, 9.8)</code>)</td></tr>
     <tr><td>Estabilidad de la pared</td><td>Fricci&#243;n en <code>Obstacle.cpp</code> y <code>kStaticFriction</code> en <code>Level.cpp</code></td></tr>
     <tr><td>Umbral para considerar detenido al ragdoll</td><td><code>kRestSpeed</code> en <code>Level.cpp</code></td></tr>
@@ -433,11 +456,11 @@ impulso  = ( cos(angulo) * potencia, -sin(angulo) * potencia )</code></pre>
   <ol>
     <li>Abrir <code>EsqueletoAPP/Box2dFirstApp/Build/BombitaCanon.sln</code> en Visual Studio 2022.</li>
     <li>Seleccionar la configuraci&#243;n <strong>Debug | x64</strong> y compilar (<span class="kbd">F7</span>).</li>
-    <li>Ejecutar con <span class="kbd">F5</span>. El ejecutable se genera en <code>Bin/Debug/BombitaCanon.exe</code>.</li>
+    <li>Ejecutar con <span class="kbd">F5</span>. El ejecutable se genera en <code>Bin/Debug/BombitaCanon.exe</code>, y se copian junto a &#233;l <code>font.ttf</code> y la carpeta <code>assets/</code>.</li>
   </ol>
   <div class="callout">
     <strong>Dependencias</strong>
-    <p>Las bibliotecas de Box2D y SFML se toman de la carpeta <code>EsqueletoAPP/Externo</code> (rutas relativas configuradas en el <code>.vcxproj</code>). El juego carga la tipograf&#237;a <code>font.ttf</code> desde el directorio de trabajo: al ejecutar desde Visual Studio se usa la copia de <code>Build/</code>, y al ejecutar el <code>.exe</code> directamente debe haber una copia junto a &#233;l (en <code>Bin/Debug/</code>). Para el sonido, junto al <code>.exe</code> tambi&#233;n debe estar <code>openal32.dll</code> (se encuentra en <code>EsqueletoAPP/Externo/SFML/bin</code>).</p>
+    <p>Las bibliotecas de Box2D y SFML se toman de la carpeta <code>EsqueletoAPP/Externo</code> (rutas relativas configuradas en el <code>.vcxproj</code>). El juego carga la tipograf&#237;a <code>font.ttf</code> desde el directorio de trabajo: al ejecutar desde Visual Studio se usa la copia de <code>Build/</code>, y al ejecutar el <code>.exe</code> directamente deben estar junto a &#233;l <code>font.ttf</code> y la carpeta <code>assets/</code> (la compilaci&#243;n los copia a <code>Bin/Debug/</code> o <code>Bin/Release/</code>). Para el sonido, junto al <code>.exe</code> tambi&#233;n debe estar <code>openal32.dll</code> (se encuentra en <code>EsqueletoAPP/Externo/SFML/bin</code>).</p>
   </div>
 </section>
 
@@ -454,7 +477,7 @@ impulso  = ( cos(angulo) * potencia, -sin(angulo) * potencia )</code></pre>
     <tr><td>5 - Colisiones</td><td><code>b2ContactListener</code> (<code>BeginContact</code>) y filtrado de colisiones con <code>groupIndex</code>.</td></tr>
   </table>
   </div>
-  <p>El letterbox con <code>sf::View</code>, el apuntado con mouse y las comprobaciones de foco de ventana corresponden a SFML (ventana y entrada), visto en la materia anterior.</p>
+  <p>El dibujo con <code>sf::Sprite</code> y <code>sf::Texture</code>, el letterbox con <code>sf::View</code>, el apuntado con mouse y las comprobaciones de foco de ventana corresponden a SFML (ventana y entrada), visto en la materia anterior.</p>
 </section>
 
 </main>

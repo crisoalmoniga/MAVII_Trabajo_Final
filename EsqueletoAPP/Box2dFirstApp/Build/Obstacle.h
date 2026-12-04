@@ -23,9 +23,9 @@ public:
     // Sin logica propia: el movimiento lo resuelve world->Step().
     void update();
 
-    // Dibuja el bloque como un rectangulo, convirtiendo la posicion y el
-    // angulo del body (metros y radianes) a pixeles y grados. Los ladrillos
-    // cambian de color una vez que fueron golpeados.
+    // Dibuja el sprite del bloque, convirtiendo la posicion y el angulo
+    // del body (metros y radianes) a pixeles y grados. Los ladrillos
+    // cambian de sprite (con grietas) una vez que fueron golpeados.
     void draw(sf::RenderWindow& window);
 
     // Lo invoca CollisionManager cuando el ragdoll lo toca por primera vez.
