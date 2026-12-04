@@ -6,8 +6,14 @@
 #include "Level5.h"
 #include <string>
 
+namespace {
+    // Nombre del juego. Se escribe con la secuencia ñ (n con tilde) para
+    // que el archivo fuente conserve solo caracteres ASCII.
+    const wchar_t* const kGameTitle = L"Bombita Cañon";
+}
+
 Game::Game()
-    : window(sf::VideoMode(800, 600), "Bombita Cannon"),
+    : window(sf::VideoMode(800, 600), kGameTitle),
       view(sf::FloatRect(0.f, 0.f, 800.f, 600.f)),
       currentLevel(nullptr),
       levelIndex(0),
@@ -23,7 +29,7 @@ Game::Game()
 
     // La segunda opcion alterna el perfil de dificultad cada vez que se
     // confirma; su texto se actualiza en cycleDifficulty().
-    mainMenu = new Menu("Bombita Cannon", { "Jugar", "Dificultad: Normal", "Controles", "Salir" });
+    mainMenu = new Menu(kGameTitle, { "Jugar", "Dificultad: Normal", "Controles", "Salir" });
     mainMenu->setHint("Flechas o W/S para elegir  -  ENTER o click para confirmar");
 
     pauseMenu = new Menu("PAUSA", { "Continuar", "Reiniciar nivel", "Menu principal" });

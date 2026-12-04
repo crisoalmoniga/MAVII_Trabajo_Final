@@ -25,7 +25,7 @@ namespace {
     }
 }
 
-Menu::Menu(const std::string& title, const std::vector<std::string>& options)
+Menu::Menu(const sf::String& title, const std::vector<std::string>& options)
     : selected(0), activated(-1), dimBackground(false) {
     font.loadFromFile("font.ttf");
 
@@ -36,7 +36,7 @@ Menu::Menu(const std::string& title, const std::vector<std::string>& options)
     setContent(title, options);
 }
 
-void Menu::setContent(const std::string& title, const std::vector<std::string>& options) {
+void Menu::setContent(const sf::String& title, const std::vector<std::string>& options) {
     // Titulo con contorno oscuro para que resalte sobre cualquier fondo.
     titleText.setFont(font);
     titleText.setString(title);

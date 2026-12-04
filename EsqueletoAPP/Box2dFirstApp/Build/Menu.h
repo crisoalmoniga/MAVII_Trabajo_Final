@@ -11,10 +11,10 @@
 // para el fin de juego.
 class Menu {
 public:
-    Menu(const std::string& title, const std::vector<std::string>& options);
+    Menu(const sf::String& title, const std::vector<std::string>& options);
 
     // Reemplaza el titulo y las opciones (reinicia la seleccion).
-    void setContent(const std::string& title, const std::vector<std::string>& options);
+    void setContent(const sf::String& title, const std::vector<std::string>& options);
     // Cambia el texto de una opcion sin tocar el resto (por ejemplo, para
     // mostrar el valor actual de una opcion que alterna entre varios).
     void setOptionText(size_t index, const std::string& text);
