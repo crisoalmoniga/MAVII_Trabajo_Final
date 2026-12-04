@@ -14,13 +14,16 @@ Game::Game()
       totalScore(0),
       scoreAtLevelStart(0),
       lostGame(false),
+      difficulty(NORMAL),
       state(MENU) {
     // Limite de 60 FPS: la simulacion de Box2D avanza 1/60 de segundo por
     // frame (ver Level::update), por lo que el ritmo debe ser estable.
     window.setFramerateLimit(60);
     window.setView(view);
 
-    mainMenu = new Menu("TP Final MAVII", { "Jugar", "Controles", "Salir" });
+    // La segunda opcion alterna el perfil de dificultad cada vez que se
+    // confirma; su texto se actualiza en cycleDifficulty().
+    mainMenu = new Menu("TP Final MAVII", { "Jugar", "Dificultad: Normal", "Controles", "Salir" });
     mainMenu->setHint("Flechas o W/S para elegir  -  ENTER o click para confirmar");
 
     pauseMenu = new Menu("PAUSA", { "Continuar", "Reiniciar nivel", "Menu principal" });
@@ -144,6 +147,8 @@ void Game::handleMenuChoice(int choice) {
         if (choice == 0)
             startNewGame();
         else if (choice == 1)
+            cycleDifficulty();
+        else if (choice == 2)
             state = CONTROLS;
         else
             window.close();
@@ -183,6 +188,27 @@ void Game::handleMenuChoice(int choice) {
     }
 }
 
+int Game::scoreStep() const {
+    switch (difficulty) {
+    case EASY: return 100;
+    case HARD: return 300;
+    default:   return 200;
+    }
+}
+
+const char* Game::difficultyName() const {
+    switch (difficulty) {
+    case EASY: return "Facil";
+    case HARD: return "Dificil";
+    default:   return "Normal";
+    }
+}
+
+void Game::cycleDifficulty() {
+    difficulty = static_cast<Difficulty>((static_cast<int>(difficulty) + 1) % 3);
+    mainMenu->setOptionText(1, std::string("Dificultad: ") + difficultyName());
+}
+
 void Game::startNewGame() {
     totalScore = 0;
     counter->reset();
@@ -198,6 +224,7 @@ void Game::goToMainMenu() {
 void Game::pauseGame() {
     state = PAUSED;
     pauseMenu->reset();
+    pauseMenu->setHint(std::string("ESC o P para continuar  -  Dificultad: ") + difficultyName());
 }
 
 void Game::resumeGame() {
@@ -252,11 +279,11 @@ void Game::startLevel(int index) {
     scoreAtLevelStart = totalScore;
 
     switch (levelIndex) {
-    case 1: currentLevel = new Level1(counter); break;
-    case 2: currentLevel = new Level2(counter); break;
-    case 3: currentLevel = new Level3(counter); break;
-    case 4: currentLevel = new Level4(counter); break;
-    case 5: currentLevel = new Level5(counter); break;
+    case 1: currentLevel = new Level1(counter, requiredScoreForLevel(1)); break;
+    case 2: currentLevel = new Level2(counter, requiredScoreForLevel(2)); break;
+    case 3: currentLevel = new Level3(counter, requiredScoreForLevel(3)); break;
+    case 4: currentLevel = new Level4(counter, requiredScoreForLevel(4)); break;
+    case 5: currentLevel = new Level5(counter, requiredScoreForLevel(5)); break;
     default: currentLevel = nullptr; break;
     }
 }
@@ -314,7 +341,8 @@ void Game::drawControls() {
         "Flechas o W/S y ENTER: moverse por los menus\n"
         "\n"
         "Objetivo: derribar ladrillos para llegar al\n"
-        "puntaje de cada nivel. Tenes 5 Bombitas por nivel.",
+        "puntaje de cada nivel. Tenes 5 Bombitas por nivel.\n"
+        "La dificultad (menu principal) cambia el puntaje pedido.",
         font, 21);
     body.setFillColor(sf::Color(225, 225, 230));
     body.setLineSpacing(1.35f);

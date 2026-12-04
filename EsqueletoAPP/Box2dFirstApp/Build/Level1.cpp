@@ -1,8 +1,6 @@
 #include "Level1.h"
 
-// Puntaje requerido para avanzar: 200 (2 ladrillos). No es necesario
-// derribar toda la pared.
-Level1::Level1(Counter* counter) : Level(counter, 1, 200) {
+Level1::Level1(Counter* counter, int requiredScore) : Level(counter, 1, requiredScore) {
     load();
 }
 

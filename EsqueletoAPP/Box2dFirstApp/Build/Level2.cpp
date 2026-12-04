@@ -1,7 +1,6 @@
 #include "Level2.h"
 
-// Puntaje requerido para avanzar: 400 (4 ladrillos).
-Level2::Level2(Counter* counter) : Level(counter, 2, 400) {
+Level2::Level2(Counter* counter, int requiredScore) : Level(counter, 2, requiredScore) {
     load();
 }
 

@@ -71,10 +71,19 @@ void Menu::setContent(const std::string& title, const std::vector<std::string>& 
     reset();
 }
 
+void Menu::setOptionText(size_t index, const std::string& text) {
+    if (index >= items.size())
+        return;
+    items[index].setString(text);
+    // La posicion se conserva; solo se vuelve a centrar el origen porque el
+    // ancho del texto cambio.
+    centerOrigin(items[index]);
+}
+
 void Menu::setHint(const std::string& hint) {
     hintText.setString(hint);
     centerOrigin(hintText);
-    hintText.setPosition(kViewWidth / 2.0f, kViewHeight - 28.0f);
+    hintText.setPosition(kViewWidth / 2.0f, kViewHeight - 52.0f);
 }
 
 void Menu::reset() {

@@ -15,6 +15,9 @@ public:
 
     // Reemplaza el titulo y las opciones (reinicia la seleccion).
     void setContent(const std::string& title, const std::vector<std::string>& options);
+    // Cambia el texto de una opcion sin tocar el resto (por ejemplo, para
+    // mostrar el valor actual de una opcion que alterna entre varios).
+    void setOptionText(size_t index, const std::string& text);
     // Texto pequeno en la parte inferior de la pantalla.
     void setHint(const std::string& hint);
     // Si es true, oscurece toda la pantalla antes de dibujar el menu. Se

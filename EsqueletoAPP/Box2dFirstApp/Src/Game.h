@@ -28,6 +28,10 @@ private:
     //  GAME_OVER      fin de juego (victoria o derrota) con su menu
     enum GameState { MENU, CONTROLS, PLAYING, PAUSED, LEVEL_COMPLETE, GAME_OVER };
 
+    // Perfiles de dificultad. Solo cambian el puntaje necesario para pasar
+    // de nivel (ver scoreStep); el resto del juego es igual en los tres.
+    enum Difficulty { EASY, NORMAL, HARD };
+
     void processEvents();
     void update();
     void render();
@@ -52,9 +56,18 @@ private:
     // Recalcula la vista para conservar la proporcion 4:3 cuando se cambia
     // el tamano de la ventana, en lugar de deformar el contenido.
     void applyLetterboxView(unsigned int width, unsigned int height);
+    // Puntos por nivel que exige el perfil de dificultad actual: 100 en
+    // Facil, 200 en Normal y 300 en Dificil.
+    int scoreStep() const;
+    // Nombre del perfil actual, para mostrarlo en los menus.
+    const char* difficultyName() const;
+    // Pasa al siguiente perfil (Facil -> Normal -> Dificil -> Facil) y
+    // actualiza el texto de la opcion en el menu principal.
+    void cycleDifficulty();
     // Puntaje que debe obtenerse dentro de un nivel para avanzar al
-    // siguiente: 200, 400, 600, 800 y 1000 para los niveles 1 a 5.
-    int requiredScoreForLevel(int level) const { return SCORE_STEP * level; }
+    // siguiente: scoreStep() multiplicado por el numero de nivel. Es la
+    // unica definicion del objetivo; los niveles lo reciben por parametro.
+    int requiredScoreForLevel(int level) const { return scoreStep() * level; }
 
     sf::RenderWindow window;
     // Vista logica de 800x600. Todo se dibuja en estas coordenadas sin
@@ -74,8 +87,9 @@ private:
     int scoreAtLevelStart;
     // Resultado del fin de juego: true si se perdio, false si se gano.
     bool lostGame;
+    // Perfil elegido en el menu principal; se conserva entre partidas.
+    Difficulty difficulty;
 
-    static constexpr int SCORE_STEP = 200;
     static constexpr int MAX_LEVEL = 5;
 
     sf::Font font;
