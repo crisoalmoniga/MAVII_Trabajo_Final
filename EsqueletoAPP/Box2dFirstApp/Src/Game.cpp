@@ -70,7 +70,26 @@ void Game::run() {
     while (window.isOpen()) {
         processEvents();
         update();
+        updateMusic();
         render();
+    }
+}
+
+void Game::updateMusic() {
+    switch (state) {
+    case MENU:
+    case CONTROLS:
+        Audio::setMusic(Audio::TRACK_MENU, false);
+        break;
+    case PLAYING:
+        Audio::setMusic(Audio::TRACK_GAMEPLAY, false);
+        break;
+    case PAUSED:
+        Audio::setMusic(Audio::TRACK_GAMEPLAY, true);
+        break;
+    default:
+        Audio::setMusic(Audio::TRACK_NONE, false);
+        break;
     }
 }
 

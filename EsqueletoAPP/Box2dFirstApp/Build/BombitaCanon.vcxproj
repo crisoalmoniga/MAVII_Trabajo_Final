@@ -32,6 +32,7 @@
     <ClInclude Include="Audio.h" />
     <ClInclude Include="Level5.h" />
     <ClInclude Include="Menu.h" />
+    <ClInclude Include="MusicSynth.h" />
     <ClInclude Include="Obstacle.h" />
     <ClInclude Include="Ragdoll.h" />
   </ItemGroup>
@@ -58,6 +59,7 @@
     <ClCompile Include="Audio.cpp" />
     <ClCompile Include="Level5.cpp" />
     <ClCompile Include="Menu.cpp" />
+    <ClCompile Include="MusicSynth.cpp" />
     <ClCompile Include="Obstacle.cpp" />
     <ClCompile Include="Ragdoll.cpp" />
   </ItemGroup>

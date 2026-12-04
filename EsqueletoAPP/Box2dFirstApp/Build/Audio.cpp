@@ -1,4 +1,5 @@
 #include "Audio.h"
+#include "MusicSynth.h"
 #include <algorithm>
 #include <cmath>
 #include <cstdlib>
@@ -8,6 +9,8 @@ namespace {
     constexpr float kPi = 3.14159265f;
     // Cantidad de sonidos que pueden reproducirse al mismo tiempo.
     constexpr size_t kVoices = 16;
+    // Volumen (0 a 100) de la musica de fondo.
+    constexpr float kMusicVolume = 28.0f;
 
     typedef std::vector<sf::Int16> Samples;
 
@@ -72,7 +75,7 @@ namespace {
 
 Audio* Audio::current = nullptr;
 
-Audio::Audio() : voices(kVoices), nextVoice(0), muted(false) {
+Audio::Audio() : voices(kVoices), currentTrack(TRACK_NONE), nextVoice(0), muted(false) {
     // Disparo: golpe grave con barrido hacia abajo y algo de ruido.
     Samples shoot = makeSweep(180.0f, 40.0f, 0.35f, 0.45f, 0.9f);
     buffers[SHOOT].loadFromSamples(shoot.data(), shoot.size(), 1, kSampleRate);
@@ -103,11 +106,21 @@ Audio::Audio() : voices(kVoices), nextVoice(0), muted(false) {
     Samples victory = makeMelody({ 523.25f, 659.25f, 783.99f, 659.25f, 783.99f, 1046.5f, 1318.5f }, 0.14f, 0.5f);
     buffers[VICTORY].loadFromSamples(victory.data(), victory.size(), 1, kSampleRate);
 
+    // Musica de fondo (ver MusicSynth). Se reproduce en bucle.
+    std::vector<sf::Int16> menuSamples = MusicSynth::makeMenuTrack();
+    menuMusic.loadFromSamples(menuSamples.data(), menuSamples.size(), 1, MusicSynth::SAMPLE_RATE);
+    std::vector<sf::Int16> gameSamples = MusicSynth::makeGameplayTrack();
+    gameMusic.loadFromSamples(gameSamples.data(), gameSamples.size(), 1, MusicSynth::SAMPLE_RATE);
+    musicVoice.setLoop(true);
+    // La musica queda por debajo de los efectos para no taparlos.
+    musicVoice.setVolume(kMusicVolume);
+
     current = this;
 }
 
 Audio::~Audio() {
     // Se detienen los sonidos antes de liberar los buffers que usan.
+    musicVoice.stop();
     for (sf::Sound& voice : voices)
         voice.stop();
     if (current == this)
@@ -120,6 +133,35 @@ void Audio::playEffect(Effect effect) {
     voice.setBuffer(buffers[effect]);
     voice.setVolume(effectVolume(effect));
     voice.play();
+}
+
+void Audio::applyMusic(Track track, bool paused) {
+    if (track != currentTrack) {
+        // Cambio de pista: se corta la anterior y se inicia la nueva desde
+        // el principio.
+        musicVoice.stop();
+        currentTrack = track;
+        if (track == TRACK_NONE)
+            return;
+        musicVoice.setBuffer(track == TRACK_MENU ? menuMusic : gameMusic);
+        if (!paused)
+            musicVoice.play();
+        else
+            musicVoice.pause();
+        return;
+    }
+
+    if (track == TRACK_NONE)
+        return;
+    if (paused && musicVoice.getStatus() == sf::Sound::Playing)
+        musicVoice.pause();
+    else if (!paused && musicVoice.getStatus() != sf::Sound::Playing)
+        musicVoice.play();
+}
+
+void Audio::setMusic(Track track, bool paused) {
+    if (current)
+        current->applyMusic(track, paused);
 }
 
 void Audio::play(Effect effect) {

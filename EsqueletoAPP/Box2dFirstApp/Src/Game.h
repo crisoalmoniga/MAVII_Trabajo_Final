@@ -36,6 +36,11 @@ private:
     void processEvents();
     void update();
     void render();
+    // Elige la musica segun el estado: pista del menu en el menu y los
+    // controles, pista de juego durante la partida (detenida en pausa) y
+    // silencio en los carteles de nivel completado y fin de juego, para que
+    // se escuche el jingle correspondiente.
+    void updateMusic();
 
     // Destruye el nivel actual (si existe) y crea el nivel indicado (1 a 5).
     void startLevel(int index);

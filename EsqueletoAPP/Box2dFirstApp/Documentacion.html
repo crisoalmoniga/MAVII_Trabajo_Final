@@ -189,7 +189,8 @@
     <tr><td><code>Build/Ragdoll.*</code></td><td>Mu&#241;eco articulado de 6 partes unidas por revolute joints.</td></tr>
     <tr><td><code>Build/CollisionManager.*</code></td><td>Escucha los contactos de Box2D y cuenta los ladrillos golpeados.</td></tr>
     <tr><td><code>Build/Counter.*</code></td><td>Panel superior derecho con disparos realizados y puntaje total.</td></tr>
-    <tr><td><code>Build/Audio.*</code></td><td>Efectos de sonido sintetizados por c&#243;digo y reproducidos con SFML (ver secci&#243;n Sonido).</td></tr>
+    <tr><td><code>Build/Audio.*</code></td><td>Efectos de sonido y m&#250;sica de fondo, reproducidos con SFML (ver secci&#243;n Sonido).</td></tr>
+    <tr><td><code>Build/MusicSynth.*</code></td><td>Composici&#243;n y s&#237;ntesis de las dos pistas de m&#250;sica (men&#250; y partida).</td></tr>
     <tr><td><code>Build/Menu.*</code></td><td>Men&#250; de opciones reutilizable (t&#237;tulo, opciones, selecci&#243;n con teclado o mouse). Se usa para el men&#250; principal, la pausa y el fin de juego.</td></tr>
     <tr><td><code>Build/font.ttf</code></td><td>Tipograf&#237;a usada en todos los textos.</td></tr>
   </table>
@@ -354,7 +355,7 @@ impulso  = ( cos(angulo) * potencia, -sin(angulo) * potencia )</code></pre>
 
 <section id="sonido">
   <h2>Sonido</h2>
-  <p>El juego incluye efectos de sonido b&#225;sicos. No usa archivos de audio: la clase <code>Audio</code> (<code>Build/Audio.*</code>) genera cada efecto al iniciar con ondas senoidales y ruido, y lo guarda en un <code>sf::SoundBuffer</code> mediante <code>loadFromSamples()</code>. La reproducci&#243;n usa un grupo de 16 <code>sf::Sound</code> que se reutilizan por turnos, as&#237; que varios sonidos pueden superponerse.</p>
+  <p>El juego incluye efectos de sonido y m&#250;sica de fondo. No usa archivos de audio: la clase <code>Audio</code> (<code>Build/Audio.*</code>) genera cada efecto al iniciar con ondas senoidales y ruido, y lo guarda en un <code>sf::SoundBuffer</code> mediante <code>loadFromSamples()</code>. La reproducci&#243;n usa un grupo de 16 <code>sf::Sound</code> que se reutilizan por turnos, as&#237; que varios sonidos pueden superponerse.</p>
   <div class="table-wrap">
   <table>
     <tr><th>Efecto</th><th>Cu&#225;ndo suena</th><th>D&#243;nde se dispara</th></tr>
@@ -366,6 +367,17 @@ impulso  = ( cos(angulo) * potencia, -sin(angulo) * potencia )</code></pre>
     <tr><td><code>VICTORY</code></td><td>Juego completado (melod&#237;a ascendente)</td><td><code>Game::update()</code></td></tr>
   </table>
   </div>
+  <h3>M&#250;sica de fondo</h3>
+  <p>Hay dos pistas en bucle, compuestas en c&#243;digo en <code>Build/MusicSynth.cpp</code> (tonalidad de do mayor, melod&#237;a y acordes escritos como listas de notas MIDI) y renderizadas al iniciar a 22 050 Hz, mono. Cada nota se mezcla con timbres aditivos simples; en la pista de la partida se suman bajo y percusi&#243;n suave (bombo, caja y platillo). Las notas que exceden el final de la pista contin&#250;an desde el inicio, por lo que el bucle no tiene cortes.</p>
+  <div class="table-wrap">
+  <table>
+    <tr><th>Pista</th><th>Cu&#225;ndo suena</th><th>Caracter&#237;sticas</th></tr>
+    <tr><td><code>TRACK_MENU</code></td><td>Men&#250; principal y pantalla de controles</td><td>90 BPM, 16 compases (unos 43 s), timbre de caja de m&#250;sica, sin percusi&#243;n</td></tr>
+    <tr><td><code>TRACK_GAMEPLAY</code></td><td>Partida; se detiene al pausar y contin&#250;a al reanudar</td><td>120 BPM, 16 compases (32 s), melod&#237;a saltarina, bajo y percusi&#243;n suave</td></tr>
+    <tr><td><code>TRACK_NONE</code></td><td>Carteles de nivel completado y fin de juego</td><td>Silencio, para que se escuche el jingle correspondiente</td></tr>
+  </table>
+  </div>
+  <p><code>Game::updateMusic()</code> elige la pista seg&#250;n el estado en cada frame y <code>Audio::setMusic()</code> solo reinicia la m&#250;sica cuando la pista cambia. La m&#250;sica se reproduce con un <code>sf::Sound</code> con <code>setLoop(true)</code> y volumen 28, por debajo de los efectos. La tecla <span class="kbd">M</span> tambi&#233;n la silencia.</p>
   <p>La tecla <span class="kbd">M</span> silencia o reactiva todo el sonido en cualquier pantalla (<code>sf::Listener::setGlobalVolume</code>). Las funciones <code>Audio::play()</code>, <code>toggleMute()</code> e <code>isMuted()</code> son est&#225;ticas: no hace falta pasar el objeto entre clases, y no hacen nada si no hay un <code>Audio</code> creado. <code>Game</code> crea la instancia al iniciar y la libera al cerrar.</p>
 </section>
 
@@ -394,6 +406,7 @@ impulso  = ( cos(angulo) * potencia, -sin(angulo) * potencia )</code></pre>
     <tr><td>Cantidad de niveles</td><td><code>Game::MAX_LEVEL</code>, el <code>switch</code> de <code>Game::startLevel()</code> y los archivos <code>LevelN</code> del proyecto</td></tr>
     <tr><td>Forma de una formaci&#243;n</td><td><code>configureObstacles()</code> de cada <code>LevelN.cpp</code></td></tr>
     <tr><td>Sonidos (frecuencias, duraciones, volumen)</td><td>Constructor de <code>Audio</code> y <code>effectVolume()</code> en <code>Build/Audio.cpp</code></td></tr>
+    <tr><td>M&#250;sica (notas, tempo, timbres)</td><td><code>makeMenuTrack()</code> y <code>makeGameplayTrack()</code> en <code>Build/MusicSynth.cpp</code>; volumen en <code>kMusicVolume</code> (<code>Build/Audio.cpp</code>)</td></tr>
     <tr><td>Gravedad</td><td>Constructor de <code>Level</code> (<code>b2Vec2(0, 9.8)</code>)</td></tr>
     <tr><td>Estabilidad de la pared</td><td>Fricci&#243;n en <code>Obstacle.cpp</code> y <code>kStaticFriction</code> en <code>Level.cpp</code></td></tr>
     <tr><td>Umbral para considerar detenido al ragdoll</td><td><code>kRestSpeed</code> en <code>Level.cpp</code></td></tr>
