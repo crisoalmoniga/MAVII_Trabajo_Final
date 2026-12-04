@@ -57,10 +57,13 @@ protected:
     // Igual que spawnStone, pero apoyado sobre el piso (x es el centro).
     void spawnStoneOnGround(float x, float w, float h);
 
-    // Pendulo: bloque de acero colgado del techo con un distance joint. El
-    // bloque queda en reposo con su centro en (x, bobCenterY) y la longitud
-    // de la cuerda se calcula a partir de esa altura.
-    void spawnPendulum(float x, float bobCenterY, float w, float h);
+    // Pendulo: bloque de acero colgado del techo con un distance joint. La
+    // cuerda se fija al techo en anchorX y el bloque, en reposo, tendria su
+    // centro en (anchorX, bobCenterY); de ahi sale la longitud de la cuerda.
+    // El bloque arranca desplazado startOffsetX metros en horizontal, por lo
+    // que oscila solo entre anchorX - startOffsetX y anchorX + startOffsetX
+    // y actua como una compuerta que se abre y se cierra.
+    void spawnPendulum(float anchorX, float bobCenterY, float w, float h, float startOffsetX);
 
     // Ariete: bloque de acero montado sobre un riel horizontal con un
     // prismatic joint. Parte en (startX, y) y puede deslizarse hacia la
@@ -70,6 +73,9 @@ protected:
     // Pared apoyada en el piso. Devuelve el borde superior de la fila mas
     // alta, para poder apilar otra formacion encima (ver spawnPyramidOn).
     float spawnWall(float baseX, int cols, int rows, float brickW = 0.55f, float brickH = 0.35f);
+    // Igual que spawnWall, pero apoyada sobre floorY (por ejemplo, el borde
+    // superior de un bloque de piedra).
+    float spawnWallOn(float baseX, int cols, int rows, float floorY, float brickW = 0.55f, float brickH = 0.35f);
     // Piramide apoyada en el piso: baseCols ladrillos en la fila inferior,
     // con un ladrillo menos en cada fila superior.
     float spawnPyramid(float baseX, int baseCols, float brickW = 0.55f, float brickH = 0.35f);

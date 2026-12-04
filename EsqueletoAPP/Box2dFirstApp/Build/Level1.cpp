@@ -5,10 +5,10 @@ Level1::Level1(Counter* counter, int requiredScore) : Level(counter, 1, required
 }
 
 void Level1::configureObstacles() {
-    // Pared de 3 columnas x 6 filas.
-    spawnWall(19.5f, 3, 6);
-    // Dos postes de piedra (estaticos) a los costados de la pared. No se
-    // mueven aunque el Bombita los golpee.
-    spawnStoneOnGround(18.95f, 0.4f, 1.2f);
-    spawnStoneOnGround(21.2f, 0.4f, 1.2f);
+    // Base de piedra estatica: eleva la pared, por lo que obliga a apuntar
+    // mas alto, y no se mueve aunque el Bombita la golpee.
+    spawnStoneOnGround(20.07f, 2.1f, 0.9f);
+    // Pared de 3 columnas x 6 filas apoyada sobre la base (borde superior
+    // de la piedra: 0.9 m por encima del piso).
+    spawnWallOn(19.5f, 3, 6, GROUND_Y - GROUND_HALF_HEIGHT - 0.9f);
 }

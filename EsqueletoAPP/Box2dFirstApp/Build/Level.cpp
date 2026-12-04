@@ -73,17 +73,28 @@ void Level::spawnStoneOnGround(float x, float w, float h) {
     spawnStone(x, GROUND_Y - GROUND_HALF_HEIGHT - h / 2.0f, w, h);
 }
 
-void Level::spawnPendulum(float x, float bobCenterY, float w, float h) {
-    // Bloque de acero en la posicion de reposo del pendulo.
-    Obstacle* bob = new Obstacle(&world, b2Vec2(x, bobCenterY), b2Vec2(w, h), Obstacle::Type::STEEL);
+void Level::spawnPendulum(float anchorX, float bobCenterY, float w, float h, float startOffsetX) {
+    // Largo de la cuerda: desde la cara inferior del techo hasta la parte
+    // superior del bloque en su posicion de reposo.
+    b2Vec2 anchorCeiling(anchorX, kWallThickness);
+    float ropeLength = bobCenterY - h / 2.0f - kWallThickness;
+
+    // El bloque arranca con la cuerda tensa pero inclinada: su punto de
+    // anclaje se corre startOffsetX en horizontal y sube lo necesario para
+    // conservar el largo de la cuerda (Pitagoras).
+    b2Vec2 anchorBob(anchorX + startOffsetX,
+                     kWallThickness + std::sqrt(ropeLength * ropeLength - startOffsetX * startOffsetX));
+    Obstacle* bob = new Obstacle(&world, b2Vec2(anchorBob.x, anchorBob.y + h / 2.0f), b2Vec2(w, h),
+                                 Obstacle::Type::STEEL);
     obstacles.push_back(bob);
+    // Poco amortiguamiento de giro para que el bloque no rote sin control;
+    // sin amortiguamiento lineal, la oscilacion se mantiene.
+    bob->getBody()->SetAngularDamping(1.0f);
 
     // Un distance joint mantiene constante la distancia entre dos puntos de
     // anclaje: uno en la cara inferior del techo (body estatico) y otro en
-    // la parte superior del bloque. El bloque queda colgando y oscila como
-    // un pendulo cuando algo lo golpea.
-    b2Vec2 anchorCeiling(x, kWallThickness);
-    b2Vec2 anchorBob(x, bobCenterY - h / 2.0f);
+    // la parte superior del bloque. Al arrancar desplazado, la gravedad lo
+    // hace oscilar como un pendulo sin necesidad de un golpe.
 
     b2DistanceJointDef jointDef;
     jointDef.Initialize(ceilingBody, bob->getBody(), anchorCeiling, anchorBob);
@@ -123,9 +134,13 @@ void Level::spawnRam(float startX, float y, float travel, float w, float h) {
 }
 
 float Level::spawnWall(float baseX, int cols, int rows, float brickW, float brickH) {
-    // La fila 0 es la mas baja y apoya su borde inferior sobre la superficie
-    // del piso (GROUND_Y - GROUND_HALF_HEIGHT).
-    float groundTopY = GROUND_Y - GROUND_HALF_HEIGHT;
+    // Pared apoyada en la superficie del piso.
+    return spawnWallOn(baseX, cols, rows, GROUND_Y - GROUND_HALF_HEIGHT, brickW, brickH);
+}
+
+float Level::spawnWallOn(float baseX, int cols, int rows, float floorY, float brickW, float brickH) {
+    // La fila 0 es la mas baja y apoya su borde inferior sobre floorY.
+    float groundTopY = floorY;
     for (int r = 0; r < rows; ++r) {
         // Cada fila sube una altura de ladrillo respecto de la anterior.
         float y = groundTopY - brickH / 2.0f - r * brickH;

@@ -303,7 +303,7 @@
   <table>
     <tr><th>Joint</th><th>D&#243;nde se usa</th><th>C&#243;mo se configura</th></tr>
     <tr><td><code>b2RevoluteJoint</code></td><td>Cada Bombita (cuello, hombros y caderas)</td><td>Anclaje en la articulaci&#243;n y l&#237;mite de giro de &plusmn;72&deg;.</td></tr>
-    <tr><td><code>b2DistanceJoint</code></td><td><strong>P&#233;ndulos</strong> de los niveles 2, 4 y 5 (<code>Level::spawnPendulum</code>)</td><td>Une el techo (body est&#225;tico) con un bloque de acero. Con <code>minLength = maxLength</code> la cuerda es r&#237;gida; si se dejara el rango por defecto no limitar&#237;a nada. El bloque oscila al ser golpeado y empuja los ladrillos.</td></tr>
+    <tr><td><code>b2DistanceJoint</code></td><td><strong>P&#233;ndulos</strong> de los niveles 2, 4 y 5 (<code>Level::spawnPendulum</code>)</td><td>Une el techo (body est&#225;tico) con un bloque de acero. Con <code>minLength = maxLength</code> la cuerda es r&#237;gida; si se dejara el rango por defecto no limitar&#237;a nada. El bloque arranca desplazado a un costado, por lo que la gravedad lo hace oscilar solo desde el inicio: funciona como una compuerta que se abre y se cierra y golpea al Bombita si cruza en mal momento. Su amplitud se elige para que nunca llegue a la formaci&#243;n de ladrillos.</td></tr>
     <tr><td><code>b2PrismaticJoint</code></td><td><strong>Arietes</strong> de los niveles 3 y 5 (<code>Level::spawnRam</code>)</td><td>Une un body est&#225;tico (el riel) con un bloque de acero y solo permite deslizar sobre el eje horizontal. <code>enableLimit</code> acota el recorrido y un motor con velocidad 0 y fuerza m&#225;xima baja act&#250;a como freno por fricci&#243;n.</td></tr>
   </table>
   </div>
@@ -359,11 +359,11 @@ impulso  = ( cos(angulo) * potencia, -sin(angulo) * potencia )</code></pre>
   <div class="table-wrap">
   <table>
     <tr><th>Nivel</th><th>Formaci&#243;n</th><th>Elementos fijos y con joints</th><th>Ladrillos</th><th>Puntaje requerido (F&#225;cil / Normal / Dif&#237;cil)</th></tr>
-    <tr><td>1</td><td>Pared simple de 3 columnas x 6 filas</td><td>2 postes de piedra a los costados</td><td>18</td><td>100 / 200 / 300</td></tr>
-    <tr><td>2</td><td>Pir&#225;mide con base de 6 ladrillos</td><td>Bloque de piedra detr&#225;s; p&#233;ndulo delante</td><td>21</td><td>200 / 400 / 600</td></tr>
-    <tr><td>3</td><td>Dos torres separadas de 2 x 8</td><td>Losa de piedra entre las torres; ariete frente a la primera</td><td>32</td><td>300 / 600 / 900</td></tr>
-    <tr><td>4</td><td>Fortaleza: pared de 5 x 4 con una pir&#225;mide de 3 encima</td><td>Escudo de piedra al frente; p&#233;ndulo detr&#225;s del escudo</td><td>26</td><td>400 / 800 / 1200</td></tr>
-    <tr><td>5</td><td>Dos torres de 2 x 9 y un castillo central (pared de 4 x 5 m&#225;s pir&#225;mide de 3)</td><td>Bloque de piedra; p&#233;ndulo entre torre y castillo; ariete frente a la torre izquierda</td><td>62</td><td>500 / 1000 / 1500</td></tr>
+    <tr><td>1</td><td>Pared simple de 3 columnas x 6 filas</td><td>Base de piedra bajo la pared: la eleva y obliga a apuntar m&#225;s alto</td><td>18</td><td>100 / 200 / 300</td></tr>
+    <tr><td>2</td><td>Pir&#225;mide con base de 6 ladrillos</td><td>Escudo bajo de piedra delante de la pir&#225;mide; p&#233;ndulo oscilante que cierra el camino bajo</td><td>21</td><td>200 / 400 / 600</td></tr>
+    <tr><td>3</td><td>Dos torres separadas de 2 x 8</td><td>Ariete frente a la primera torre; torre derecha sobre una base de piedra</td><td>32</td><td>300 / 600 / 900</td></tr>
+    <tr><td>4</td><td>Fortaleza: pared de 5 x 4 con una pir&#225;mide de 3 encima</td><td>Escudo alto de piedra que obliga a tirar en arco; p&#233;ndulo oscilante antes del escudo</td><td>26</td><td>400 / 800 / 1200</td></tr>
+    <tr><td>5</td><td>Dos torres de 2 x 9 y un castillo central (pared de 4 x 5 m&#225;s pir&#225;mide de 3)</td><td>P&#233;ndulo oscilante cerca del canon; ariete frente a la torre izquierda; escudo de piedra delante de la torre derecha</td><td>62</td><td>500 / 1000 / 1500</td></tr>
   </table>
   </div>
   <p>Las formaciones se apoyan sobre la superficie del piso (<code>GROUND_Y &minus; GROUND_HALF_HEIGHT</code>) y los ladrillos de una misma fila tienen una separaci&#243;n de 0.02 m. Los bloques de piedra, los p&#233;ndulos y los arietes no suman puntos ni cuentan para completar el nivel. Los niveles 4 y 5 aprovechan que <code>spawnWall</code> devuelve la altura de su borde superior para apilar la pir&#225;mide justo encima.</p>
