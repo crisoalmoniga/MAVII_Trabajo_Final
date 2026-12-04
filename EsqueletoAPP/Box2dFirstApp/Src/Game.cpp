@@ -4,12 +4,13 @@
 #include "Level3.h"
 #include "Level4.h"
 #include "Level5.h"
+#include "Audio.h"
 #include <string>
 
 namespace {
-    // Nombre del juego. Se escribe con la secuencia ñ (n con tilde) para
+    // Nombre del juego. Se escribe con la secuencia \u00f1 (n con tilde) para
     // que el archivo fuente conserve solo caracteres ASCII.
-    const wchar_t* const kGameTitle = L"Bombita Cañon";
+    const wchar_t* const kGameTitle = L"Bombita Ca\u00f1on";
 }
 
 Game::Game()
@@ -26,6 +27,10 @@ Game::Game()
     // frame (ver Level::update), por lo que el ritmo debe ser estable.
     window.setFramerateLimit(60);
     window.setView(view);
+
+    // Sintetiza los efectos de sonido; el resto de las clases los reproduce
+    // con Audio::play().
+    audio = new Audio();
 
     // La segunda opcion alterna el perfil de dificultad cada vez que se
     // confirma; su texto se actualiza en cycleDifficulty().
@@ -57,6 +62,7 @@ Game::~Game() {
     delete pauseMenu;
     delete gameOverMenu;
     delete counter;
+    delete audio;
 }
 
 void Game::run() {
@@ -99,6 +105,12 @@ void Game::processEvents() {
         const bool keyPressed = event.type == sf::Event::KeyPressed;
         const bool leftClick = event.type == sf::Event::MouseButtonPressed &&
                                event.mouseButton.button == sf::Mouse::Left;
+
+        // La tecla M silencia o reactiva el sonido en cualquier estado.
+        if (keyPressed && event.key.code == sf::Keyboard::M) {
+            Audio::toggleMute();
+            continue;
+        }
 
         switch (state) {
         case MENU:
@@ -316,13 +328,17 @@ void Game::update() {
         // El puntaje del nivel se suma al total recien al finalizarlo,
         // para no contarlo dos veces.
         totalScore += levelScore;
-        if (levelIndex < MAX_LEVEL)
+        if (levelIndex < MAX_LEVEL) {
             state = LEVEL_COMPLETE;
-        else
+            Audio::play(Audio::LEVEL_COMPLETE);
+        } else {
             enterGameOver(false);
+            Audio::play(Audio::VICTORY);
+        }
     } else if (currentLevel->isFailed()) {
         totalScore += levelScore;
         enterGameOver(true);
+        Audio::play(Audio::GAME_OVER);
     }
 }
 
@@ -344,6 +360,7 @@ void Game::drawControls() {
         "Distancia al canon: fuerza del disparo\n"
         "Click izquierdo o ESPACIO: disparar\n"
         "ESC o P: pausa\n"
+        "M: silenciar o activar el sonido\n"
         "Flechas o W/S y ENTER: moverse por los menus\n"
         "\n"
         "Objetivo: derribar ladrillos para llegar al\n"

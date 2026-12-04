@@ -1,4 +1,5 @@
 #include "Menu.h"
+#include "Audio.h"
 
 namespace {
     // Dimensiones de la vista logica del juego.
@@ -126,15 +127,18 @@ void Menu::handleEvent(const sf::Event& event, const sf::RenderWindow& window) {
         case sf::Keyboard::W:
             selected = (selected + count - 1) % count;
             applySelectionStyle();
+            Audio::play(Audio::MENU_MOVE);
             break;
         case sf::Keyboard::Down:
         case sf::Keyboard::S:
             selected = (selected + 1) % count;
             applySelectionStyle();
+            Audio::play(Audio::MENU_MOVE);
             break;
         case sf::Keyboard::Return:
         case sf::Keyboard::Space:
             activated = selected;
+            Audio::play(Audio::MENU_SELECT);
             break;
         default:
             break;
@@ -147,6 +151,7 @@ void Menu::handleEvent(const sf::Event& event, const sf::RenderWindow& window) {
         if (hit >= 0 && hit != selected) {
             selected = hit;
             applySelectionStyle();
+            Audio::play(Audio::MENU_MOVE);
         }
     } else if (event.type == sf::Event::MouseButtonPressed && event.mouseButton.button == sf::Mouse::Left) {
         sf::Vector2f point = window.mapPixelToCoords(sf::Vector2i(event.mouseButton.x, event.mouseButton.y));
@@ -155,6 +160,7 @@ void Menu::handleEvent(const sf::Event& event, const sf::RenderWindow& window) {
             selected = hit;
             applySelectionStyle();
             activated = hit;
+            Audio::play(Audio::MENU_SELECT);
         }
     }
 }

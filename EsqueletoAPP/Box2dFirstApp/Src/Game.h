@@ -3,6 +3,7 @@
 #include "Level.h"
 #include "Menu.h"
 #include "Counter.h"
+#include "Audio.h"
 
 
 
@@ -78,6 +79,8 @@ private:
     Menu* pauseMenu;
     Menu* gameOverMenu;
     Counter* counter;
+    // Efectos de sonido sintetizados (ver Audio).
+    Audio* audio;
     int levelIndex;
     // Puntaje acumulado de los niveles ya finalizados (no incluye el nivel
     // en curso).

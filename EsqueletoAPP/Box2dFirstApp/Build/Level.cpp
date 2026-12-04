@@ -1,4 +1,5 @@
 #include "Level.h"
+#include "Audio.h"
 #include "../Src/Box2DHelper.h"
 #include <algorithm>
 #include <cmath>
@@ -178,6 +179,7 @@ void Level::update(sf::RenderWindow& window) {
             b2Vec2 impulse(std::cos(rad) * power, -std::sin(rad) * power);
             ragdoll->launch(impulse);
             launched = true;
+            Audio::play(Audio::SHOOT);
             --livesRemaining;
             if (counter) counter->increment();
         }

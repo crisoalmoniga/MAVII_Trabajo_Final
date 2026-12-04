@@ -1,5 +1,6 @@
 #include "CollisionManager.h"
 #include "Obstacle.h"
+#include "Audio.h"
 
 CollisionManager::CollisionManager() : hits(0) {}
 
@@ -27,6 +28,7 @@ void CollisionManager::BeginContact(b2Contact* contact) {
     if (obstacleSide && !static_cast<Obstacle*>(obstacleSide)->isHit()) {
         static_cast<Obstacle*>(obstacleSide)->markHit();
         ++hits;
+        Audio::play(Audio::BRICK_HIT);
     }
 }
 

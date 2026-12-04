@@ -120,6 +120,7 @@
   <a href="#disparo">Apuntado y disparo</a>
   <a href="#puntaje">Puntaje y progresi&#243;n</a>
   <a href="#niveles">Niveles</a>
+  <a href="#sonido">Sonido</a>
   <a href="#interfaz">Interfaz y ventana</a>
   <a href="#parametros">Par&#225;metros ajustables</a>
   <a href="#compilar">Compilar y ejecutar</a>
@@ -153,6 +154,7 @@
     <tr><td>Apuntar</td><td>Mover el mouse: el ca&#241;&#243;n gira hacia el cursor (mira roja)</td></tr>
     <tr><td>Regular la fuerza</td><td>Distancia del mouse al ca&#241;&#243;n: m&#225;s lejos, m&#225;s fuerza (barra FUERZA a la izquierda)</td></tr>
     <tr><td>Disparar</td><td>Click izquierdo o <span class="kbd">ESPACIO</span></td></tr>
+    <tr><td>Silenciar / activar el sonido</td><td><span class="kbd">M</span></td></tr>
     <tr><td>Pausar / reanudar</td><td><span class="kbd">ESC</span> o <span class="kbd">P</span> (tambi&#233;n se pausa sola si la ventana pierde el foco)</td></tr>
     <tr><td>Moverse por los men&#250;s</td><td>Flechas arriba/abajo o <span class="kbd">W</span>/<span class="kbd">S</span>, y <span class="kbd">ENTER</span> o <span class="kbd">ESPACIO</span> para confirmar; tambi&#233;n con el mouse (click izquierdo)</td></tr>
     <tr><td>Pasar al siguiente nivel</td><td><span class="kbd">ENTER</span> o click en la pantalla de nivel completado</td></tr>
@@ -187,6 +189,7 @@
     <tr><td><code>Build/Ragdoll.*</code></td><td>Mu&#241;eco articulado de 6 partes unidas por revolute joints.</td></tr>
     <tr><td><code>Build/CollisionManager.*</code></td><td>Escucha los contactos de Box2D y cuenta los ladrillos golpeados.</td></tr>
     <tr><td><code>Build/Counter.*</code></td><td>Panel superior derecho con disparos realizados y puntaje total.</td></tr>
+    <tr><td><code>Build/Audio.*</code></td><td>Efectos de sonido sintetizados por c&#243;digo y reproducidos con SFML (ver secci&#243;n Sonido).</td></tr>
     <tr><td><code>Build/Menu.*</code></td><td>Men&#250; de opciones reutilizable (t&#237;tulo, opciones, selecci&#243;n con teclado o mouse). Se usa para el men&#250; principal, la pausa y el fin de juego.</td></tr>
     <tr><td><code>Build/font.ttf</code></td><td>Tipograf&#237;a usada en todos los textos.</td></tr>
   </table>
@@ -349,6 +352,23 @@ impulso  = ( cos(angulo) * potencia, -sin(angulo) * potencia )</code></pre>
   <p>Las formaciones se apoyan sobre la superficie del piso (<code>GROUND_Y &minus; GROUND_HALF_HEIGHT</code>) y los ladrillos de una misma fila tienen una separaci&#243;n de 0.02 m. Los niveles 4 y 5 aprovechan que <code>spawnWall</code> devuelve la altura de su borde superior para apilar la pir&#225;mide justo encima.</p>
 </section>
 
+<section id="sonido">
+  <h2>Sonido</h2>
+  <p>El juego incluye efectos de sonido b&#225;sicos. No usa archivos de audio: la clase <code>Audio</code> (<code>Build/Audio.*</code>) genera cada efecto al iniciar con ondas senoidales y ruido, y lo guarda en un <code>sf::SoundBuffer</code> mediante <code>loadFromSamples()</code>. La reproducci&#243;n usa un grupo de 16 <code>sf::Sound</code> que se reutilizan por turnos, as&#237; que varios sonidos pueden superponerse.</p>
+  <div class="table-wrap">
+  <table>
+    <tr><th>Efecto</th><th>Cu&#225;ndo suena</th><th>D&#243;nde se dispara</th></tr>
+    <tr><td><code>SHOOT</code></td><td>Disparo del canon (golpe grave con barrido hacia abajo)</td><td><code>Level::update()</code></td></tr>
+    <tr><td><code>BRICK_HIT</code></td><td>El Bombita golpea un ladrillo por primera vez</td><td><code>CollisionManager::BeginContact()</code></td></tr>
+    <tr><td><code>MENU_MOVE</code> / <code>MENU_SELECT</code></td><td>Cambiar de opci&#243;n y confirmar en los men&#250;s</td><td><code>Menu::handleEvent()</code></td></tr>
+    <tr><td><code>LEVEL_COMPLETE</code></td><td>Nivel superado (arpegio ascendente)</td><td><code>Game::update()</code></td></tr>
+    <tr><td><code>GAME_OVER</code></td><td>Sin Bombitas restantes (notas descendentes)</td><td><code>Game::update()</code></td></tr>
+    <tr><td><code>VICTORY</code></td><td>Juego completado (melod&#237;a ascendente)</td><td><code>Game::update()</code></td></tr>
+  </table>
+  </div>
+  <p>La tecla <span class="kbd">M</span> silencia o reactiva todo el sonido en cualquier pantalla (<code>sf::Listener::setGlobalVolume</code>). Las funciones <code>Audio::play()</code>, <code>toggleMute()</code> e <code>isMuted()</code> son est&#225;ticas: no hace falta pasar el objeto entre clases, y no hacen nada si no hay un <code>Audio</code> creado. <code>Game</code> crea la instancia al iniciar y la libera al cerrar.</p>
+</section>
+
 <section id="interfaz">
   <h2>Interfaz y ventana</h2>
   <div class="grid">
@@ -373,6 +393,7 @@ impulso  = ( cos(angulo) * potencia, -sin(angulo) * potencia )</code></pre>
     <tr><td>Objetivo de puntaje por nivel</td><td><code>Game::scoreStep()</code> (<code>Src/Game.cpp</code>): 100, 200 y 300 puntos por nivel seg&#250;n el perfil</td></tr>
     <tr><td>Cantidad de niveles</td><td><code>Game::MAX_LEVEL</code>, el <code>switch</code> de <code>Game::startLevel()</code> y los archivos <code>LevelN</code> del proyecto</td></tr>
     <tr><td>Forma de una formaci&#243;n</td><td><code>configureObstacles()</code> de cada <code>LevelN.cpp</code></td></tr>
+    <tr><td>Sonidos (frecuencias, duraciones, volumen)</td><td>Constructor de <code>Audio</code> y <code>effectVolume()</code> en <code>Build/Audio.cpp</code></td></tr>
     <tr><td>Gravedad</td><td>Constructor de <code>Level</code> (<code>b2Vec2(0, 9.8)</code>)</td></tr>
     <tr><td>Estabilidad de la pared</td><td>Fricci&#243;n en <code>Obstacle.cpp</code> y <code>kStaticFriction</code> en <code>Level.cpp</code></td></tr>
     <tr><td>Umbral para considerar detenido al ragdoll</td><td><code>kRestSpeed</code> en <code>Level.cpp</code></td></tr>
@@ -389,7 +410,7 @@ impulso  = ( cos(angulo) * potencia, -sin(angulo) * potencia )</code></pre>
   </ol>
   <div class="callout">
     <strong>Dependencias</strong>
-    <p>Las bibliotecas de Box2D y SFML se toman de la carpeta <code>EsqueletoAPP/Externo</code> (rutas relativas configuradas en el <code>.vcxproj</code>). El juego carga la tipograf&#237;a <code>font.ttf</code> desde el directorio de trabajo: al ejecutar desde Visual Studio se usa la copia de <code>Build/</code>, y al ejecutar el <code>.exe</code> directamente debe haber una copia junto a &#233;l (en <code>Bin/Debug/</code>).</p>
+    <p>Las bibliotecas de Box2D y SFML se toman de la carpeta <code>EsqueletoAPP/Externo</code> (rutas relativas configuradas en el <code>.vcxproj</code>). El juego carga la tipograf&#237;a <code>font.ttf</code> desde el directorio de trabajo: al ejecutar desde Visual Studio se usa la copia de <code>Build/</code>, y al ejecutar el <code>.exe</code> directamente debe haber una copia junto a &#233;l (en <code>Bin/Debug/</code>). Para el sonido, junto al <code>.exe</code> tambi&#233;n debe estar <code>openal32.dll</code> (se encuentra en <code>EsqueletoAPP/Externo/SFML/bin</code>).</p>
   </div>
 </section>
 
