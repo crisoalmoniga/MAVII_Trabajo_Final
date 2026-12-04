@@ -2,10 +2,12 @@
 #include <SFML/Audio.hpp>
 #include <vector>
 
-// Sonido del juego. No usa archivos de audio: los efectos y la musica se
-// sintetizan al iniciar (ondas senoidales y ruido; la musica se compone en
-// MusicSynth) y se guardan en sf::SoundBuffer. La reproduccion se hace con un grupo de sf::Sound que se
-// reutilizan por turnos, de modo que varios sonidos pueden sonar a la vez.
+// Sonido del juego. Los efectos y la musica son archivos WAV de la carpeta
+// assets/audio (se buscan en el directorio de trabajo, igual que las
+// texturas). Los efectos se cargan en sf::SoundBuffer y se reproducen con un
+// grupo de sf::Sound que se reutilizan por turnos, de modo que varios
+// sonidos pueden sonar a la vez. La musica se lee en streaming con sf::Music.
+// Si falta un archivo, ese sonido simplemente no suena.
 class Audio {
 public:
     enum Effect {
@@ -44,20 +46,21 @@ public:
 
 private:
     void playEffect(Effect effect);
+    void applyMusic(Track track, bool paused);
 
     // Instancia activa, usada por las funciones estaticas.
     static Audio* current;
 
-    void applyMusic(Track track, bool paused);
-
     sf::SoundBuffer buffers[EFFECT_COUNT];
-    sf::SoundBuffer menuMusic;
-    sf::SoundBuffer gameMusic;
     // Grupo de reproductores. Se declara despues de los buffers para que se
     // destruyan antes que ellos.
     std::vector<sf::Sound> voices;
-    // Reproductor dedicado a la musica de fondo.
-    sf::Sound musicVoice;
+    // Musica de fondo (streaming desde archivo) y la pista en uso.
+    sf::Music menuMusic;
+    sf::Music gameMusic;
+    bool menuMusicLoaded;
+    bool gameMusicLoaded;
+    sf::Music* activeMusic;
     Track currentTrack;
     size_t nextVoice;
     bool muted;
