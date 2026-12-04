@@ -388,15 +388,22 @@ void Game::drawControls() {
         "M: silenciar o activar el sonido\n"
         "Flechas o W/S y ENTER: moverse por los menus\n"
         "\n"
-        "Objetivo: derribar ladrillos para llegar al\n"
-        "puntaje de cada nivel. Tenes 5 Bombitas por nivel.\n"
-        "La dificultad (menu principal) cambia el puntaje pedido.",
-        font, 21);
+        "Objetivo: derribar ladrillos para llegar\n"
+        "al puntaje de cada nivel.\n"
+        "Tenes 5 Bombitas por nivel.\n"
+        "La dificultad (menu principal) cambia\n"
+        "el puntaje pedido.",
+        font, 17);
     body.setFillColor(sf::Color(225, 225, 230));
-    body.setLineSpacing(1.35f);
+    body.setLineSpacing(1.15f);
     sf::FloatRect bb = body.getLocalBounds();
     body.setOrigin(bb.left + bb.width / 2.0f, bb.top + bb.height / 2.0f);
-    body.setPosition(400.0f, 315.0f);
+    // Si el texto es mas ancho que el area disponible, se reduce para que
+    // no se corte en los bordes de la ventana.
+    const float maxWidth = 740.0f;
+    if (bb.width > maxWidth)
+        body.setScale(maxWidth / bb.width, maxWidth / bb.width);
+    body.setPosition(400.0f, 305.0f);
     window.draw(body);
 
     sf::Text hint("ESC o ENTER para volver", font, 16);
