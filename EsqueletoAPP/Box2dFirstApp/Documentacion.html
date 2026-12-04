@@ -185,7 +185,7 @@
     <tr><td><code>Src/SFMLRenderer.*</code></td><td>Dibujo de depuraci&#243;n de Box2D sobre SFML (provisto por la materia).</td></tr>
     <tr><td><code>Build/Level.*</code></td><td>Clase base de los niveles: mundo de Box2D, piso, l&#237;mites, ca&#241;&#243;n, apuntado, disparo, vidas y HUD.</td></tr>
     <tr><td><code>Build/Level1 ... Level5</code></td><td>Cada uno define la formaci&#243;n de ladrillos de su nivel y su puntaje requerido.</td></tr>
-    <tr><td><code>Build/Obstacle.*</code></td><td>Un ladrillo: body din&#225;mico de Box2D m&#225;s su dibujo.</td></tr>
+    <tr><td><code>Build/Obstacle.*</code></td><td>Un bloque del escenario: ladrillo (din&#225;mico, suma puntos), piedra (est&#225;tico) o acero (din&#225;mico y pesado, usado con joints).</td></tr>
     <tr><td><code>Build/Ragdoll.*</code></td><td>Mu&#241;eco articulado de 6 partes unidas por revolute joints.</td></tr>
     <tr><td><code>Build/CollisionManager.*</code></td><td>Escucha los contactos de Box2D y cuenta los ladrillos golpeados.</td></tr>
     <tr><td><code>Build/Counter.*</code></td><td>Panel superior derecho con disparos realizados y puntaje total.</td></tr>
@@ -284,7 +284,9 @@
   <table>
     <tr><th>Elemento</th><th>Tipo de body</th><th>Propiedades</th></tr>
     <tr><td>Piso, paredes laterales y techo</td><td>Est&#225;tico</td><td>Fricci&#243;n 0.8. Delimitan el &#225;rea jugable (26.7 x 20 m) para que nada salga de la pantalla.</td></tr>
-    <tr><td>Ladrillos</td><td>Din&#225;mico, rectangular</td><td>Densidad 1.0, fricci&#243;n 0.4, restituci&#243;n 0.1.</td></tr>
+    <tr><td>Ladrillos</td><td>Din&#225;mico, rectangular</td><td>Densidad 1.0, fricci&#243;n 0.4, restituci&#243;n 0.1. Son los &#250;nicos que suman puntos.</td></tr>
+    <tr><td>Bloques de piedra</td><td>Est&#225;tico, rectangular</td><td>Fricci&#243;n 0.8. No se mueven cuando el Bombita los golpea y no suman puntos.</td></tr>
+    <tr><td>Bloques de acero</td><td>Din&#225;mico, rectangular</td><td>Densidad 4.0 (cuatro veces m&#225;s pesados que un ladrillo). No suman puntos; se usan como p&#233;ndulo y como ariete.</td></tr>
     <tr><td>Partes del ragdoll</td><td>Din&#225;mico</td><td>Torso densidad 1.0; cabeza y extremidades 0.8. Fricci&#243;n 0.3, restituci&#243;n 0.1.</td></tr>
   </table>
   </div>
@@ -293,9 +295,21 @@
   <p>Est&#225; formado por seis bodies: torso, cabeza (c&#237;rculo), dos brazos y dos piernas (rect&#225;ngulos). Cada extremidad se une al torso con un <code>b2RevoluteJoint</code> anclado en cuello, hombros y caderas, con l&#237;mite de giro de &plusmn;72&deg; (<code>&plusmn;0.4&pi;</code> rad), de modo que se comporte como una articulaci&#243;n real.</p>
   <p>Las partes comparten un <code>groupIndex</code> de colisi&#243;n negativo (&minus;1), lo que evita que choquen entre s&#237;; sin ese filtro las extremidades chocar&#237;an contra el torso y el mu&#241;eco vibrar&#237;a.</p>
 
+  <h3>Joints usados</h3>
+  <p>El juego usa tres tipos de joint de Box2D, vistos en la Unidad 4:</p>
+  <div class="table-wrap">
+  <table>
+    <tr><th>Joint</th><th>D&#243;nde se usa</th><th>C&#243;mo se configura</th></tr>
+    <tr><td><code>b2RevoluteJoint</code></td><td>Cada Bombita (cuello, hombros y caderas)</td><td>Anclaje en la articulaci&#243;n y l&#237;mite de giro de &plusmn;72&deg;.</td></tr>
+    <tr><td><code>b2DistanceJoint</code></td><td><strong>P&#233;ndulos</strong> de los niveles 2, 4 y 5 (<code>Level::spawnPendulum</code>)</td><td>Une el techo (body est&#225;tico) con un bloque de acero. Con <code>minLength = maxLength</code> la cuerda es r&#237;gida; si se dejara el rango por defecto no limitar&#237;a nada. El bloque oscila al ser golpeado y empuja los ladrillos.</td></tr>
+    <tr><td><code>b2PrismaticJoint</code></td><td><strong>Arietes</strong> de los niveles 3 y 5 (<code>Level::spawnRam</code>)</td><td>Une un body est&#225;tico (el riel) con un bloque de acero y solo permite deslizar sobre el eje horizontal. <code>enableLimit</code> acota el recorrido y un motor con velocidad 0 y fuerza m&#225;xima baja act&#250;a como freno por fricci&#243;n.</td></tr>
+  </table>
+  </div>
+  <p>Las cuerdas y los rieles se dibujan a partir de los anclajes de cada joint (<code>GetAnchorA()</code> y <code>GetAnchorB()</code> en el caso de la cuerda).</p>
+
   <h3>Detecci&#243;n de colisiones</h3>
   <p><code>CollisionManager</code> hereda de <code>b2ContactListener</code> y se registra con <code>world.SetContactListener()</code>. Box2D invoca <code>BeginContact()</code> cuando dos fixtures empiezan a tocarse. Para saber a qu&#233; objeto pertenece cada body, <code>Ragdoll</code> y <code>Obstacle</code> guardan en el <em>user data</em> del body un puntero a su clase base <code>Collidable</code>, que tiene un atributo <code>kind</code> (Ragdoll u Obstacle).</p>
-  <p>Cuando un contacto es ragdoll contra ladrillo, el ladrillo se marca como golpeado (cambia a color rojizo) y se incrementa el contador de hits. Cada ladrillo se cuenta una sola vez, aunque siga en contacto varios frames.</p>
+  <p>Cuando un contacto es ragdoll contra ladrillo (los bloques de piedra y de acero se ignoran), el ladrillo se marca como golpeado (cambia a color rojizo) y se incrementa el contador de hits. Cada ladrillo se cuenta una sola vez, aunque siga en contacto varios frames.</p>
 
   <h3>Fin del vuelo de un ragdoll</h3>
   <p><code>Ragdoll::isAtRest()</code> devuelve verdadero si el torso est&#225; dormido (Box2D duerme los cuerpos que llevan tiempo quietos) o si su velocidad lineal es menor a 0.5 m/s. Es la se&#241;al para cargar el siguiente ragdoll.</p>
@@ -342,15 +356,15 @@ impulso  = ( cos(angulo) * potencia, -sin(angulo) * potencia )</code></pre>
   <p>Cada nivel usa una formaci&#243;n distinta para variar la forma de derribarla y aumentar la dificultad.</p>
   <div class="table-wrap">
   <table>
-    <tr><th>Nivel</th><th>Formaci&#243;n</th><th>Ladrillos</th><th>Puntaje requerido (F&#225;cil / Normal / Dif&#237;cil)</th></tr>
-    <tr><td>1</td><td>Pared simple de 3 columnas x 6 filas</td><td>18</td><td>100 / 200 / 300</td></tr>
-    <tr><td>2</td><td>Pir&#225;mide con base de 6 ladrillos</td><td>21</td><td>200 / 400 / 600</td></tr>
-    <tr><td>3</td><td>Dos torres separadas de 2 x 8</td><td>32</td><td>300 / 600 / 900</td></tr>
-    <tr><td>4</td><td>Fortaleza: pared de 5 x 4 con una pir&#225;mide de 3 encima</td><td>26</td><td>400 / 800 / 1200</td></tr>
-    <tr><td>5</td><td>Dos torres de 2 x 9 y un castillo central (pared de 4 x 5 m&#225;s pir&#225;mide de 3)</td><td>62</td><td>500 / 1000 / 1500</td></tr>
+    <tr><th>Nivel</th><th>Formaci&#243;n</th><th>Elementos fijos y con joints</th><th>Ladrillos</th><th>Puntaje requerido (F&#225;cil / Normal / Dif&#237;cil)</th></tr>
+    <tr><td>1</td><td>Pared simple de 3 columnas x 6 filas</td><td>2 postes de piedra a los costados</td><td>18</td><td>100 / 200 / 300</td></tr>
+    <tr><td>2</td><td>Pir&#225;mide con base de 6 ladrillos</td><td>Bloque de piedra detr&#225;s; p&#233;ndulo delante</td><td>21</td><td>200 / 400 / 600</td></tr>
+    <tr><td>3</td><td>Dos torres separadas de 2 x 8</td><td>Losa de piedra entre las torres; ariete frente a la primera</td><td>32</td><td>300 / 600 / 900</td></tr>
+    <tr><td>4</td><td>Fortaleza: pared de 5 x 4 con una pir&#225;mide de 3 encima</td><td>Escudo de piedra al frente; p&#233;ndulo detr&#225;s del escudo</td><td>26</td><td>400 / 800 / 1200</td></tr>
+    <tr><td>5</td><td>Dos torres de 2 x 9 y un castillo central (pared de 4 x 5 m&#225;s pir&#225;mide de 3)</td><td>Bloque de piedra; p&#233;ndulo entre torre y castillo; ariete frente a la torre izquierda</td><td>62</td><td>500 / 1000 / 1500</td></tr>
   </table>
   </div>
-  <p>Las formaciones se apoyan sobre la superficie del piso (<code>GROUND_Y &minus; GROUND_HALF_HEIGHT</code>) y los ladrillos de una misma fila tienen una separaci&#243;n de 0.02 m. Los niveles 4 y 5 aprovechan que <code>spawnWall</code> devuelve la altura de su borde superior para apilar la pir&#225;mide justo encima.</p>
+  <p>Las formaciones se apoyan sobre la superficie del piso (<code>GROUND_Y &minus; GROUND_HALF_HEIGHT</code>) y los ladrillos de una misma fila tienen una separaci&#243;n de 0.02 m. Los bloques de piedra, los p&#233;ndulos y los arietes no suman puntos ni cuentan para completar el nivel. Los niveles 4 y 5 aprovechan que <code>spawnWall</code> devuelve la altura de su borde superior para apilar la pir&#225;mide justo encima.</p>
 </section>
 
 <section id="sonido">
@@ -436,7 +450,8 @@ impulso  = ( cos(angulo) * potencia, -sin(angulo) * potencia )</code></pre>
     <tr><td>2 - Fuerzas y Box2D</td><td>Creaci&#243;n de <code>b2World</code>, bodies est&#225;ticos y din&#225;micos, shapes, fixtures (densidad, fricci&#243;n, restituci&#243;n), gravedad e integraci&#243;n Box2D con SFML.</td></tr>
     <tr><td>3 - Conservaci&#243;n de la energ&#237;a</td><td>Cantidad de movimiento e impulso: el disparo cambia de forma instant&#225;nea la velocidad del ragdoll.</td></tr>
     <tr><td>4 - Cuerpos r&#237;gidos</td><td>Masa, centro de masa y rotaci&#243;n de cada parte del ragdoll y de los ladrillos.</td></tr>
-    <tr><td>5 - Colisiones</td><td><code>b2ContactListener</code> (<code>BeginContact</code>) y <code>b2RevoluteJoint</code> con l&#237;mites de &#225;ngulo.</td></tr>
+    <tr><td>4 - Joints</td><td><code>b2RevoluteJoint</code> (ragdoll), <code>b2DistanceJoint</code> (p&#233;ndulos) y <code>b2PrismaticJoint</code> (arietes).</td></tr>
+    <tr><td>5 - Colisiones</td><td><code>b2ContactListener</code> (<code>BeginContact</code>) y filtrado de colisiones con <code>groupIndex</code>.</td></tr>
   </table>
   </div>
   <p>El letterbox con <code>sf::View</code>, el apuntado con mouse y las comprobaciones de foco de ventana corresponden a SFML (ventana y entrada), visto en la materia anterior.</p>

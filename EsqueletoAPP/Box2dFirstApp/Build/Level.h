@@ -26,7 +26,7 @@ public:
     void update(sf::RenderWindow& window);
     void render(sf::RenderWindow& window);
 
-    // El nivel esta completo cuando todos los obstaculos fueron golpeados.
+    // El nivel esta completo cuando todos los ladrillos fueron derribados.
     bool isComplete() const;
     // El nivel fallo cuando se agotaron los ragdolls sin completarlo.
     bool isFailed() const { return failed; }
@@ -39,12 +39,29 @@ public:
     void lockFire() { fireLocked = true; }
 
 protected:
-    // Cada nivel define aqui su formacion de ladrillos, usando spawnWall,
-    // spawnPyramid y spawnPyramidOn.
+    // Cada nivel define aqui su formacion de ladrillos (spawnWall,
+    // spawnPyramid y spawnPyramidOn) y sus elementos fijos y articulados
+    // (spawnStone, spawnPendulum y spawnRam).
     virtual void configureObstacles() = 0;
 
     // Crea un ladrillo en la posicion (x, y).
     void spawnObstacle(float x, float y, float w = 0.6f, float h = 0.35f);
+
+    // Bloque de piedra estatico con centro en (x, y). No se mueve cuando el
+    // ragdoll lo golpea ni suma puntos.
+    void spawnStone(float x, float y, float w, float h);
+    // Igual que spawnStone, pero apoyado sobre el piso (x es el centro).
+    void spawnStoneOnGround(float x, float w, float h);
+
+    // Pendulo: bloque de acero colgado del techo con un distance joint. El
+    // bloque queda en reposo con su centro en (x, bobCenterY) y la longitud
+    // de la cuerda se calcula a partir de esa altura.
+    void spawnPendulum(float x, float bobCenterY, float w, float h);
+
+    // Ariete: bloque de acero montado sobre un riel horizontal con un
+    // prismatic joint. Parte en (startX, y) y puede deslizarse hacia la
+    // derecha hasta travel metros.
+    void spawnRam(float startX, float y, float travel, float w, float h);
 
     // Pared apoyada en el piso. Devuelve el borde superior de la fila mas
     // alta, para poder apilar otra formacion encima (ver spawnPyramidOn).
@@ -74,7 +91,20 @@ protected:
 
     b2World world;
     CollisionManager collisionManager;
+    // Todos los bloques del nivel (ladrillos, piedras y aceros).
     std::vector<Obstacle*> obstacles;
+    // Cantidad de ladrillos (los unicos que suman puntos).
+    int brickCount;
+    // Techo del area jugable: punto de anclaje de los pendulos.
+    b2Body* ceilingBody;
+    // Distance joints de los pendulos, para dibujar su cuerda.
+    std::vector<b2DistanceJoint*> ropes;
+    // Rieles de los prismatic joints (extremos en metros), para dibujarlos.
+    struct Rail {
+        b2Vec2 from;
+        b2Vec2 to;
+    };
+    std::vector<Rail> rails;
     Ragdoll* ragdoll;
     Counter* counter;
 

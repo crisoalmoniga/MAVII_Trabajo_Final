@@ -13,12 +13,30 @@ namespace {
     // Friccion del piso y de los limites. Un valor alto evita que la pared
     // de ladrillos se deslice al iniciar el nivel.
     constexpr float kStaticFriction = 0.8f;
+    // Pixeles por metro.
+    constexpr float kScale = 30.0f;
+
+    // Dibuja un segmento de recta con grosor entre dos puntos en metros.
+    // Se usa un rectangulo rotado porque las lineas de SFML tienen 1 pixel.
+    void drawSegment(sf::RenderWindow& window, const b2Vec2& a, const b2Vec2& b, float thickness, sf::Color color) {
+        float dx = (b.x - a.x) * kScale;
+        float dy = (b.y - a.y) * kScale;
+        float length = std::sqrt(dx * dx + dy * dy);
+        sf::RectangleShape line(sf::Vector2f(length, thickness));
+        line.setOrigin(0.0f, thickness / 2.0f);
+        line.setPosition(a.x * kScale, a.y * kScale);
+        line.setRotation(std::atan2(dy, dx) * 180.0f / b2_pi);
+        line.setFillColor(color);
+        window.draw(line);
+    }
 }
 
 Level::Level(Counter* counter, int levelNumber, int requiredScore)
     // Mundo de Box2D con gravedad (0, 9.8). El eje y crece hacia abajo en
     // pantalla, por lo que la gravedad es positiva en y.
     : world(b2Vec2(0.0f, 9.8f)),
+      brickCount(0),
+      ceilingBody(nullptr),
       ragdoll(nullptr),
       counter(counter),
       livesRemaining(MAX_LIVES),
@@ -41,7 +59,66 @@ Level::~Level() {
 }
 
 void Level::spawnObstacle(float x, float y, float w, float h) {
-    obstacles.push_back(new Obstacle(&world, b2Vec2(x, y), b2Vec2(w, h)));
+    obstacles.push_back(new Obstacle(&world, b2Vec2(x, y), b2Vec2(w, h), Obstacle::Type::BRICK));
+    ++brickCount;
+}
+
+void Level::spawnStone(float x, float y, float w, float h) {
+    obstacles.push_back(new Obstacle(&world, b2Vec2(x, y), b2Vec2(w, h), Obstacle::Type::STONE));
+}
+
+void Level::spawnStoneOnGround(float x, float w, float h) {
+    // El centro queda media altura por encima de la superficie del piso.
+    spawnStone(x, GROUND_Y - GROUND_HALF_HEIGHT - h / 2.0f, w, h);
+}
+
+void Level::spawnPendulum(float x, float bobCenterY, float w, float h) {
+    // Bloque de acero en la posicion de reposo del pendulo.
+    Obstacle* bob = new Obstacle(&world, b2Vec2(x, bobCenterY), b2Vec2(w, h), Obstacle::Type::STEEL);
+    obstacles.push_back(bob);
+
+    // Un distance joint mantiene constante la distancia entre dos puntos de
+    // anclaje: uno en la cara inferior del techo (body estatico) y otro en
+    // la parte superior del bloque. El bloque queda colgando y oscila como
+    // un pendulo cuando algo lo golpea.
+    b2Vec2 anchorCeiling(x, kWallThickness);
+    b2Vec2 anchorBob(x, bobCenterY - h / 2.0f);
+
+    b2DistanceJointDef jointDef;
+    jointDef.Initialize(ceilingBody, bob->getBody(), anchorCeiling, anchorBob);
+    // Con minLength == maxLength la cuerda es inextensible (rigida). Con
+    // el rango por defecto (0 a infinito) no limitaria nada.
+    jointDef.minLength = jointDef.length;
+    jointDef.maxLength = jointDef.length;
+    ropes.push_back(static_cast<b2DistanceJoint*>(world.CreateJoint(&jointDef)));
+}
+
+void Level::spawnRam(float startX, float y, float travel, float w, float h) {
+    // Bloque de acero en el extremo izquierdo del riel.
+    Obstacle* ram = new Obstacle(&world, b2Vec2(startX, y), b2Vec2(w, h), Obstacle::Type::STEEL);
+    obstacles.push_back(ram);
+
+    // El riel es un body estatico sin fixtures, usado solo como referencia
+    // del joint.
+    b2Body* rail = Box2DHelper::CreateStaticBody(&world);
+    rail->SetTransform(b2Vec2(startX, y), 0.0f);
+
+    // Un prismatic joint permite el movimiento solo a lo largo de un eje
+    // (aqui el horizontal) e impide rotar y desplazarse en otras
+    // direcciones. Los limites acotan el recorrido entre 0 y travel metros.
+    b2PrismaticJointDef jointDef;
+    jointDef.Initialize(rail, ram->getBody(), b2Vec2(startX, y), b2Vec2(1.0f, 0.0f));
+    jointDef.enableLimit = true;
+    jointDef.lowerTranslation = 0.0f;
+    jointDef.upperTranslation = travel;
+    // Motor con velocidad objetivo 0 y fuerza maxima baja: funciona como un
+    // freno por friccion que detiene el ariete tras el golpe.
+    jointDef.enableMotor = true;
+    jointDef.motorSpeed = 0.0f;
+    jointDef.maxMotorForce = 2.0f;
+    world.CreateJoint(&jointDef);
+
+    rails.push_back({ b2Vec2(startX, y), b2Vec2(startX + travel, y) });
 }
 
 float Level::spawnWall(float baseX, int cols, int rows, float brickW, float brickH) {
@@ -108,6 +185,8 @@ void Level::load() {
     b2Body* ceiling = Box2DHelper::CreateRectangularStaticBody(&world, WORLD_WIDTH, kWallThickness);
     ceiling->SetTransform(b2Vec2(WORLD_WIDTH / 2.0f, kWallThickness / 2.0f), 0.0f);
     ceiling->GetFixtureList()->SetFriction(kStaticFriction);
+    // El techo sirve de anclaje para los pendulos (ver spawnPendulum).
+    ceilingBody = ceiling;
 
     // Posicion fija del canon en pantalla (pixeles), apoyado sobre el piso.
     cannonPixelPos = sf::Vector2f(LAUNCH_X * SCALE, (GROUND_Y - GROUND_HALF_HEIGHT) * SCALE);
@@ -257,6 +336,18 @@ void Level::render(sf::RenderWindow& window) {
     cannonBase.setOutlineThickness(3.0f);
     window.draw(cannonBase);
 
+    // Cuerdas de los pendulos: segmento entre los dos puntos de anclaje de
+    // cada distance joint.
+    for (b2DistanceJoint* rope : ropes)
+        drawSegment(window, rope->GetAnchorA(), rope->GetAnchorB(), 3.0f, sf::Color(170, 140, 90));
+
+    // Rieles de los arietes, con un tope en cada extremo.
+    for (const Rail& rail : rails) {
+        drawSegment(window, rail.from, rail.to, 4.0f, sf::Color(80, 80, 90));
+        drawSegment(window, b2Vec2(rail.from.x, rail.from.y - 0.35f), b2Vec2(rail.from.x, rail.from.y + 0.35f), 5.0f, sf::Color(80, 80, 90));
+        drawSegment(window, b2Vec2(rail.to.x, rail.to.y - 0.35f), b2Vec2(rail.to.x, rail.to.y + 0.35f), 5.0f, sf::Color(80, 80, 90));
+    }
+
     for (Obstacle* obstacle : obstacles)
         obstacle->draw(window);
 
@@ -337,7 +428,7 @@ void Level::render(sf::RenderWindow& window) {
         sf::RectangleShape panel(sf::Vector2f(bounds.width + 24.0f, bounds.height + 26.0f));
         panel.setOrigin(panel.getSize().x / 2.0f, 0.0f);
         panel.setPosition(WORLD_WIDTH * SCALE / 2.0f, 4.0f);
-        panel.setFillColor(sf::Color(15, 15, 20, 150));
+        panel.setFillColor(sf::Color(15, 15, 20, 215));
         panel.setOutlineColor(sf::Color(90, 90, 100, 150));
         panel.setOutlineThickness(1.0f);
         window.draw(panel);
@@ -359,8 +450,9 @@ int Level::getHits() const {
 }
 
 bool Level::isComplete() const {
-    // Completo: todos los ladrillos fueron derribados. No es la unica
-    // condicion de avance; Game tambien permite pasar de nivel al alcanzar
-    // el puntaje objetivo (ver Game::update).
-    return !obstacles.empty() && collisionManager.getHits() >= static_cast<int>(obstacles.size());
+    // Completo: todos los ladrillos fueron derribados (los bloques de piedra
+    // y de acero no cuentan). No es la unica condicion de avance; Game
+    // tambien permite pasar de nivel al alcanzar el puntaje objetivo (ver
+    // Game::update).
+    return brickCount > 0 && collisionManager.getHits() >= brickCount;
 }

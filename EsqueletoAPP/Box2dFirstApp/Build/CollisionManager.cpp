@@ -23,10 +23,18 @@ void CollisionManager::BeginContact(b2Contact* contact) {
     else if (collidableB->kind == Collidable::Kind::Ragdoll && collidableA->kind == Collidable::Kind::Obstacle)
         obstacleSide = collidableA;
 
-    // Cada obstaculo se cuenta una sola vez, aunque siga en contacto
+    if (!obstacleSide)
+        return;
+    Obstacle* obstacle = static_cast<Obstacle*>(obstacleSide);
+
+    // Los bloques de piedra y de acero no suman puntos; solo los ladrillos.
+    if (!obstacle->scores())
+        return;
+
+    // Cada ladrillo se cuenta una sola vez, aunque siga en contacto
     // durante varios frames.
-    if (obstacleSide && !static_cast<Obstacle*>(obstacleSide)->isHit()) {
-        static_cast<Obstacle*>(obstacleSide)->markHit();
+    if (!obstacle->isHit()) {
+        obstacle->markHit();
         ++hits;
         Audio::play(Audio::BRICK_HIT);
     }
